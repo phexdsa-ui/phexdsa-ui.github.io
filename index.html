@@ -104,7 +104,7 @@
 </div>
 <footer>
   <p>Concept and design by Phex, built with AI assistance.</p>
-  <p>© 2026 Phex. Code <a href="https://github.com/phexdsa-ui/phexdsa-ui.github.io/blob/main/LICENSE">MIT</a>; the Dot Face name and all art <a href="https://github.com/phexdsa-ui/phexdsa-ui.github.io/blob/main/NOTICE.md">all rights reserved</a>.</p>
+  <p>© 2026 Phex. Code <a href="https://github.com/phexdsa-ui/phexdsa-ui.github.io/blob/main/LICENSE">MIT</a>; the Pointella name and all art <a href="https://github.com/phexdsa-ui/phexdsa-ui.github.io/blob/main/NOTICE.md">all rights reserved</a>.</p>
   <p><a href="https://github.com/phexdsa-ui">github.com/phexdsa-ui</a></p>
 </footer>
 
@@ -113,25 +113,28 @@ const USER = 'phexdsa-ui';
 const SELF = USER + '.github.io';
 // Shown if the GitHub API can't be reached (offline, rate limit).
 const FALLBACK = [{
-  name: 'dot-face', description: 'A face made of dots, driven by your webcam and music.',
-  html_url: 'https://github.com/' + USER + '/dot-face', has_pages: true, homepage: '',
+  name: 'pointella', description: '',
+  html_url: 'https://github.com/' + USER + '/pointella', has_pages: true, homepage: '',
   language: 'JavaScript', pushed_at: null, fork: false
 }];
 
 // Looping clips side by side at the top of a card, by repo name.
 // ratio = width / height. Paths are in this site, or full URLs.
-const DF = `https://${USER}.github.io/dot-face/`;
+const PT = `https://${USER}.github.io/pointella/`;
+// How a repo is shown, when its GitHub name or description isn't enough.
+const NAMES = { pointella: 'Pointella' };
+const ABOUT = { pointella: 'A face made of dots that sings, reacts and floats over your other apps. Formerly Dot Face.' };
 const CLIPS = {
-  'dot-face': [
-    { label: 'demo', ratio: 396 / 720, poster: DF + 'media/demo/dot-face-demo.jpg',
-      src: [DF + 'media/demo/dot-face-demo.mp4'] }, // Phex's demo: the singer and the floater
-    { label: 'menu animation', ratio: 1, poster: 'img/dot-face-menu.jpg',
-      src: ['img/dot-face-menu.mp4', 'img/dot-face-menu.webm'] } // the floater's ring menu
+  'pointella': [
+    { label: 'demo', ratio: 396 / 720, poster: PT + 'media/demo/dot-face-demo.jpg',
+      src: [PT + 'media/demo/dot-face-demo.mp4'] }, // Phex's demo: the singer and the floater
+    { label: 'menu animation', ratio: 1, poster: 'img/pointella-menu.jpg',
+      src: ['img/pointella-menu.mp4', 'img/pointella-menu.webm'] } // the floater's ring menu
   ]
 };
 // Pictures shown under it, by repo name. Files are paths in that repo.
 const FACES = {
-  'dot-face': ['expression', 'lipsync', 'sing', 'facetrack', 'presets', 'impact'].map(n => `thumbs/${n}.jpg`)
+  'pointella': ['expression', 'lipsync', 'sing', 'facetrack', 'presets', 'impact'].map(n => `thumbs/${n}.jpg`)
 };
 const picUrl = (repo, path) => `https://${USER}.github.io/${repo}/${path}`;
 const rawUrl = (repo, path) => `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/${path}`;
@@ -208,8 +211,8 @@ function card(r) {
   return $('article', { class: 'card' }, [
     clip,
     faces,
-    $('h2', {}, [$('a', { href: site || r.html_url, text: r.name })]),
-    r.description && $('p', { text: r.description }),
+    $('h2', {}, [$('a', { href: site || r.html_url, text: NAMES[r.name] || r.name })]),
+    (r.description || ABOUT[r.name]) && $('p', { text: r.description || ABOUT[r.name] }),
     $('div', { class: 'meta' }, [
       r.language && $('span', { text: r.language }),
       r.pushed_at && $('span', { text: ago(r.pushed_at) })

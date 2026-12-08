@@ -4,4 +4,4 @@ Overview of Phex's public projects. The list is read live from the GitHub API, s
 
 Concept and design by Phex, built with AI assistance.
 
-Code: MIT (see [LICENSE](LICENSE)). The "Dot Face" name and all art in `img/` and the pictures the page shows: all rights reserved by Phex (see [NOTICE.md](NOTICE.md)).
+Code: MIT (see [LICENSE](LICENSE)). The "Pointella" name (formerly "Dot Face") and all art in `img/` and the pictures the page shows: all rights reserved by Phex (see [NOTICE.md](NOTICE.md)).
