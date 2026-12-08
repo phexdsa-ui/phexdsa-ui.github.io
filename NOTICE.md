@@ -8,20 +8,21 @@ Copyright (c) 2026 Phex.
 The page code (`index.html` and any other program files) is under the
 [MIT licence](LICENSE), except the files listed in part 2.
 
-## 2. Art and the Dot Face identity: all rights reserved
+## 2. Art and the Pointella identity: all rights reserved
 
 These are **not** covered by the MIT licence. All rights reserved by Phex:
 
 | What | Where |
 | --- | --- |
-| The name "Dot Face" (also "dot-face", "Dot face") as the name of an app, site or product | everywhere |
+| The name "Pointella" as the name of an app, site or product | everywhere |
+| The former name "Dot Face" (also "dot-face", "Dot face") as the name of an app, site or product | everywhere |
 | The big side faces | `img/face-side.webp` |
-| The ring menu clip and its poster | `img/dot-face-menu.mp4`, `img/dot-face-menu.webm`, `img/dot-face-menu.jpg` |
-| The dot-face thumbnails the page shows (loaded from the dot-face repository) | `thumbs/` in [dot-face](https://github.com/phexdsa-ui/dot-face) |
+| The ring menu clip and its poster | `img/pointella-menu.mp4`, `img/pointella-menu.webm`, `img/pointella-menu.jpg` |
+| The Pointella thumbnails and demo video the page shows (loaded from the Pointella site) | `thumbs/` and `media/demo/` in [pointella](https://github.com/phexdsa-ui/pointella) |
 | Any other images, clips and artwork of this site | `img/` and wherever this site shows them |
 
 Without Phex's written permission you may not copy, change or share these
 files, or use the name for your own app, site or product. You can reuse the
 page code for your own site with your own pictures.
 
-See also dot-face's [NOTICE.md](https://github.com/phexdsa-ui/dot-face/blob/main/NOTICE.md).
+See also Pointella's [NOTICE.md](https://github.com/phexdsa-ui/pointella/blob/main/NOTICE.md).
