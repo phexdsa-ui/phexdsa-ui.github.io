@@ -56,7 +56,10 @@
   .grid { display:grid; gap:14px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 16px 14px; overflow:hidden; }
   .clip { display:flex; justify-content:center; background:#000; margin:-16px -16px 0; }
-  .clip video { width: min(100%, 300px); aspect-ratio:1; display:block; }
+  .clip { gap: 2px; }
+  /* Widths follow each clip's ratio (set as flex-grow), so heights match. */
+  .clip .in { display:flex; gap:2px; width:100%; max-width: calc(380px * var(--sum, 1)); }
+  .clip video { flex: var(--r) 1 0; min-width:0; aspect-ratio: var(--r); display:block; object-fit:cover; background:#000; }
   .faces { display:block; margin:0 -16px 14px; background:#000; overflow:hidden; position:relative;
     border-bottom:1px solid var(--line); }
   .faces .row { display:flex; width:max-content; animation: drift 40s linear infinite; }
@@ -115,9 +118,16 @@ const FALLBACK = [{
   language: 'JavaScript', pushed_at: null, fork: false
 }];
 
-// A looping clip at the top of a card (a file in this site), by repo name.
+// Looping clips side by side at the top of a card, by repo name.
+// ratio = width / height. Paths are in this site, or full URLs.
+const DF = `https://${USER}.github.io/dot-face/`;
 const CLIPS = {
-  'dot-face': { src: ['img/dot-face-menu.mp4', 'img/dot-face-menu.webm'], poster: 'img/dot-face-menu.jpg' } // the floater's ring menu
+  'dot-face': [
+    { label: 'demo', ratio: 396 / 720, poster: DF + 'media/demo/dot-face-demo.jpg',
+      src: [DF + 'media/demo/dot-face-demo.mp4'] }, // Phex's demo: the singer and the floater
+    { label: 'menu animation', ratio: 1, poster: 'img/dot-face-menu.jpg',
+      src: ['img/dot-face-menu.mp4', 'img/dot-face-menu.webm'] } // the floater's ring menu
+  ]
 };
 // Pictures shown under it, by repo name. Files are paths in that repo.
 const FACES = {
@@ -179,11 +189,20 @@ function card(r) {
   }
   let clip = null;
   if (CLIPS[r.name]) {
-    const v = $('video', { poster: CLIPS[r.name].poster, muted: '', loop: '',
-      autoplay: '', playsinline: '', preload: 'auto', 'aria-label': r.name + ' menu animation' });
-    for (const src of CLIPS[r.name].src) v.append($('source', { src, type: 'video/' + src.split('.').pop() }));
-    v.muted = true; // the attribute alone doesn't let every phone autoplay
-    clip = $('a', { class: 'clip', href: site || r.html_url }, [v]);
+    const list = CLIPS[r.name];
+    // One height for all, so together they fill the card's width.
+    const sum = list.reduce((a, c) => a + c.ratio, 0);
+    const inner = $('div', { class: 'in' });
+    inner.style.setProperty('--sum', sum);
+    clip = $('a', { class: 'clip', href: site || r.html_url }, [inner]);
+    for (const c of list) {
+      const v = $('video', { poster: c.poster, muted: '', loop: '', autoplay: '', playsinline: '',
+        preload: 'metadata', 'aria-label': `${r.name} ${c.label}` });
+      for (const src of c.src) v.append($('source', { src, type: 'video/' + src.split('.').pop() }));
+      v.muted = true; // the attribute alone doesn't let every phone autoplay
+      v.style.setProperty('--r', c.ratio);
+      inner.append(v);
+    }
   }
   if (faces && !clip) faces.style.marginTop = '-16px';
   return $('article', { class: 'card' }, [
