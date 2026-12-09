@@ -173,14 +173,18 @@ async function getJSON(url) {
   return r.json();
 }
 
-// First release asset ending in .apk, newest release first.
+// The .apk of a repo's main release. Branch previews are pre-releases and
+// never count. Tags in APK_TAGS win, in that order; else the newest release.
+const APK_TAGS = ['app', 'overlay'];
 async function findApk(repo) {
   try {
-    const rels = await getJSON(`https://api.github.com/repos/${USER}/${repo}/releases?per_page=10`);
-    for (const rel of rels) {
-      const a = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
-      if (a) return a.browser_download_url;
-    }
+    const rels = (await getJSON(`https://api.github.com/repos/${USER}/${repo}/releases?per_page=30`))
+      .filter(rel => !rel.prerelease && !rel.draft)
+      .map(rel => ({ rel, apk: (rel.assets || []).find(a => /\.apk$/i.test(a.name)) }))
+      .filter(x => x.apk);
+    const rank = x => { const i = APK_TAGS.indexOf(x.rel.tag_name); return i < 0 ? APK_TAGS.length : i; };
+    rels.sort((a, b) => rank(a) - rank(b) || new Date(b.rel.created_at) - new Date(a.rel.created_at));
+    if (rels.length) return rels[0].apk.browser_download_url;
   } catch {}
   return null;
 }
