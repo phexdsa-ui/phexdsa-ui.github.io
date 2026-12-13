@@ -68,6 +68,8 @@
     background: linear-gradient(90deg, #000 0, transparent 12%, transparent 88%, #000 100%); }
   @keyframes drift { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .faces .row { animation:none; } }
+  .card .pic { display:block; margin:-16px -16px 14px; background:#000; border-bottom:1px solid var(--line); }
+  .card .pic img { display:block; width:100%; aspect-ratio: 760 / 460; object-fit:cover; }
   .card h2 { margin:0 0 4px; font-size:1.2rem; }
   .card h2 a { color:inherit; text-decoration:none; }
   .card p { margin:0 0 10px; color:var(--dim); }
@@ -148,9 +150,20 @@ const GAMES = {
   'pointella': {
     hub: 'games/index.html',
     list: [['🌠', 'Catch', 'catch'], ['🧠', 'Memory', 'memory'], ['🗿', 'Sculpt', 'sculpt'], ['🪞', 'Copy me', 'copy'],
-      ['🎶', 'Sing-off', 'sing'], ['🎱', 'Pool', 'pool'], ['🐄', 'Herd Guard', 'herd']]
+      ['🎶', 'Sing-off', 'sing'], ['🎱', 'Pool', 'pool'], ['🐄', 'Herd Guard', 'herd'], ['🎲', 'Dice', 'dice']]
   }
 };
+// Apps built from a repo that ship as their own APK, each with its own card
+// right after the repo's card. tag = its release; that release's APK is never
+// taken for the repo's own card. pic is a path in this site, open one in the repo.
+const APPS = {
+  'pointella': [{
+    name: 'Pointella Dice', tag: 'dice', pic: 'img/pointella-dice.jpg', open: 'games/dice.html',
+    about: 'A 3D dice table on its own: roll, set dice aside, make your own sets. Opens on Crosses & pips.',
+    apk: `https://github.com/${USER}/pointella/releases/download/dice/pointella-dice.apk`
+  }]
+};
+const appTags = repo => (APPS[repo] || []).map(a => a.tag);
 const picUrl = (repo, path) => `https://${USER}.github.io/${repo}/${path}`;
 const rawUrl = (repo, path) => `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/${path}`;
 
@@ -179,7 +192,7 @@ const APK_TAGS = ['app', 'overlay'];
 async function findApk(repo) {
   try {
     const rels = (await getJSON(`https://api.github.com/repos/${USER}/${repo}/releases?per_page=30`))
-      .filter(rel => !rel.prerelease && !rel.draft)
+      .filter(rel => !rel.prerelease && !rel.draft && !appTags(repo).includes(rel.tag_name))
       .map(rel => ({ rel, apk: (rel.assets || []).find(a => /\.apk$/i.test(a.name)) }))
       .filter(x => x.apk);
     const rank = x => { const i = APK_TAGS.indexOf(x.rel.tag_name); return i < 0 ? APK_TAGS.length : i; };
@@ -250,6 +263,23 @@ function card(r) {
   ]);
 }
 
+// A card for an app from APPS: picture, name, what it is, Play / APK / Code.
+function appCard(r, a) {
+  const site = `https://${USER}.github.io/${r.name}/`;
+  const open = a.open ? site + a.open : null;
+  return $('article', { class: 'card app', 'data-app': a.tag }, [
+    $('a', { class: 'pic', href: open || a.apk }, [$('img', { src: a.pic, alt: a.name, loading: 'lazy', decoding: 'async' })]),
+    $('h2', {}, [$('a', { href: open || a.apk, text: a.name })]),
+    $('p', { text: a.about }),
+    $('div', { class: 'meta' }, [$('span', { text: 'Android app' }), $('span', { text: 'part of ' + (NAMES[r.name] || r.name) })]),
+    $('div', { class: 'btns' }, [
+      open && $('a', { class: 'btn main', href: open, text: 'Play in browser' }),
+      $('a', { class: 'btn apk', href: a.apk, text: 'Android app (APK)' }),
+      $('a', { class: 'btn', href: r.html_url, text: 'Code' })
+    ])
+  ]);
+}
+
 (async () => {
   const list = document.getElementById('list');
   let repos;
@@ -260,7 +290,10 @@ function card(r) {
     document.getElementById('note').textContent = 'GitHub is not answering right now, so this list may be incomplete.';
   }
   repos = repos.filter(r => !r.fork && !r.archived && r.name.toLowerCase() !== SELF);
-  for (const r of repos) list.append(card(r));
+  for (const r of repos) {
+    list.append(card(r));
+    for (const a of APPS[r.name] || []) list.append(appCard(r, a));
+  }
 })();
 
 // Header: a slow field of dots.
