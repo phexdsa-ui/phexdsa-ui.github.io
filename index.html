@@ -87,6 +87,20 @@
     font-weight:600; font-size:.95rem; border:1px solid var(--line); color:var(--text); background:#1c2130; }
   .btn.main { background:var(--accent); color:#06121f; border-color:var(--accent); }
   .btn.apk { background:var(--accent2); color:#1d1003; border-color:var(--accent2); }
+  /* Copy a direct link to this card (#id), to send to someone. */
+  .card { position:relative; scroll-margin-top: 16px; }
+  .link { position:absolute; top:10px; right:10px; z-index:2; display:inline-flex; align-items:center; gap:6px;
+    height:36px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.22);
+    background:rgba(11,13,18,.72); color:var(--text); font-family:inherit; font-weight:600; font-size:.85rem; cursor:pointer;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .link:hover, .link:focus-visible { border-color:var(--accent); outline:none; }
+  .link.done { background:var(--accent); color:#06121f; border-color:var(--accent); }
+  .card.plain .link { position:static; float:right; margin:-4px -4px 0 8px; }
+  /* The card a link pointed at glows once. */
+  .card.hit { animation: hit 2.4s ease-out 1; }
+  @keyframes hit { 0%, 40% { border-color:var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 28px rgba(124,196,255,.45); }
+    100% { border-color:var(--line); box-shadow:none; } }
+  @media (prefers-reduced-motion: reduce) { .card.hit { animation:none; border-color:var(--accent); } }
   .note { color:var(--dim); font-size:.85rem; margin-top:24px; }
   footer { text-align:center; color:var(--dim); font-size:.8rem; padding: 0 16px 32px; position:relative; }
   footer p { margin: 4px 0; }
@@ -161,6 +175,10 @@ const APPS = {
     name: 'Pointella Dice', tag: 'dice', pic: 'img/pointella-dice.jpg', open: 'games/dice.html',
     about: 'A 3D dice table on its own: roll, set dice aside, make your own sets. Opens on Crosses & pips.',
     apk: `https://github.com/${USER}/pointella/releases/download/dice/pointella-dice.apk`
+  }, {
+    name: 'Pointella Tower', tag: 'dice-tower', pic: 'img/pointella-tower.jpg', open: 'games/dice.html?game=tw1',
+    about: 'The dice table on a tower: a Pointella head tower, two Pointella Dots D20s (🐾 1 is a crit, 20 a fumble, rerolls allowed) and a D6 set at the side.',
+    apk: `https://github.com/${USER}/pointella/releases/download/dice-tower/pointella-tower.apk`
   }]
 };
 const appTags = repo => (APPS[repo] || []).map(a => a.tag);
@@ -180,7 +198,11 @@ const ago = iso => {
     : 'updated ' + new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short' });
 };
 
+// Test hook: tests/test-site.html loads this page in a frame and answers
+// the GitHub API itself (parent.__siteFake), so no network is needed.
+const FAKE = (() => { try { return parent !== window && parent.__siteFake || null; } catch { return null; } })();
 async function getJSON(url) {
+  if (FAKE) return FAKE(url);
   const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
   if (!r.ok) throw new Error(r.status);
   return r.json();
@@ -202,10 +224,33 @@ async function findApk(repo) {
   return null;
 }
 
+// Card ids for direct links: the repo name, or the app's name in lower case
+// with dashes (#pointella, #pointella-dice, #pointella-tower).
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const linkTo = id => location.href.split('#')[0] + '#' + id;
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const t = $('textarea', { readonly: '', style: 'position:fixed;opacity:0;top:0' });
+  t.value = text; document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  t.remove(); return ok;
+}
+function linkBtn(id, name) {
+  const b = $('button', { type: 'button', class: 'link', title: 'Copy a direct link to ' + name,
+    'aria-label': 'Copy a direct link to ' + name, 'data-link': linkTo(id), text: '🔗 Link' });
+  b.onclick = async () => {
+    const ok = await copyText(linkTo(id));
+    b.textContent = ok ? '✓ Copied' : linkTo(id);
+    b.classList.toggle('done', ok);
+    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = '🔗 Link'; b.classList.remove('done'); }, 1800);
+  };
+  return b;
+}
+
 function card(r) {
   const site = r.homepage || (r.has_pages ? `https://${USER}.github.io/${r.name}/` : null);
   const btns = $('div', { class: 'btns' }, [
-    site && $('a', { class: 'btn main', href: site, text: 'Open' }),
+    site && $('a', { class: 'btn main', href: site, text: 'Open in browser' }),
     $('a', { class: 'btn', href: r.html_url, text: 'Code' })
   ]);
   findApk(r.name).then(url => {
@@ -249,7 +294,9 @@ function card(r) {
     ]);
     games = $('div', { class: 'games' }, [$('b', { text: 'Mini games, in your browser' }), row]);
   }
-  return $('article', { class: 'card' }, [
+  const id = slug(r.name);
+  return $('article', { class: 'card' + (clip || faces ? '' : ' plain'), id }, [
+    linkBtn(id, NAMES[r.name] || r.name),
     clip,
     faces,
     $('h2', {}, [$('a', { href: site || r.html_url, text: NAMES[r.name] || r.name })]),
@@ -267,7 +314,9 @@ function card(r) {
 function appCard(r, a) {
   const site = `https://${USER}.github.io/${r.name}/`;
   const open = a.open ? site + a.open : null;
-  return $('article', { class: 'card app', 'data-app': a.tag }, [
+  const id = slug(a.name);
+  return $('article', { class: 'card app', id, 'data-app': a.tag }, [
+    linkBtn(id, a.name),
     $('a', { class: 'pic', href: open || a.apk }, [$('img', { src: a.pic, alt: a.name, loading: 'lazy', decoding: 'async' })]),
     $('h2', {}, [$('a', { href: open || a.apk, text: a.name })]),
     $('p', { text: a.about }),
@@ -294,7 +343,19 @@ function appCard(r, a) {
     list.append(card(r));
     for (const a of APPS[r.name] || []) list.append(appCard(r, a));
   }
+  // The cards come after the page loaded, so the browser's own jump to
+  // #id found nothing: jump now, and whenever the # changes.
+  showHash();
+  addEventListener('hashchange', showHash);
 })();
+
+function showHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const c = id && document.getElementById(id);
+  if (!c || !c.classList.contains('card')) return;
+  c.scrollIntoView({ block: 'start' });
+  c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
+}
 
 // Header: a slow field of dots.
 (() => {

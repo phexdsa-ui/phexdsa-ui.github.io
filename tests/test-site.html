@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test: projects page</title>
+<style>
+  body { margin:0; background:#0b0d12; color:#e8ebf2; font: 14px/1.4 system-ui, sans-serif; }
+  pre { margin:0; padding:12px; white-space:pre-wrap; }
+  iframe { width:420px; height:800px; border:1px solid #252b38; display:block; }
+</style>
+</head>
+<body>
+<pre id="out">running</pre>
+<script>
+// Loads the projects page in a frame, answers the GitHub API itself
+// (window.__siteFake, read by index.html), then taps like a person would.
+const out = document.getElementById('out');
+const lines = []; let fails = 0;
+const check = (name, ok) => { lines.push((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) fails++; out.textContent = 'running\n' + lines.join('\n'); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function until(fn, ms = 4000) { const t = Date.now(); while (Date.now() - t < ms) { try { const v = fn(); if (v) return v; } catch {} await sleep(30); } return null; }
+function tap(el) {
+  const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerType: 'touch' };
+  const W = el.ownerDocument.defaultView;
+  el.dispatchEvent(new W.PointerEvent('pointerdown', o)); el.dispatchEvent(new W.PointerEvent('pointerup', o));
+  el.click();
+}
+
+const U = 'https://github.com/phexdsa-ui/pointella/releases/download/';
+const rel = (tag, apk, created, extra = {}) => ({ tag_name: tag, created_at: created, prerelease: false, draft: false,
+  assets: [{ name: apk, browser_download_url: U + tag + '/' + apk }], ...extra });
+window.__siteFake = async url => {
+  if (url.includes('/users/phexdsa-ui/repos')) return [
+    { name: 'pointella', description: '', html_url: 'https://github.com/phexdsa-ui/pointella', has_pages: true, homepage: '',
+      language: 'JavaScript', pushed_at: new Date().toISOString(), fork: false, archived: false },
+    { name: 'other-thing', description: 'Something else', html_url: 'https://github.com/phexdsa-ui/other-thing', has_pages: false,
+      homepage: '', language: 'Python', pushed_at: null, fork: false, archived: false },
+    { name: 'phexdsa-ui.github.io', html_url: '', fork: false, archived: false }
+  ];
+  if (url.includes('/repos/phexdsa-ui/pointella/releases')) return [
+    // Newest first: the app releases must never become Pointella's own APK.
+    rel('dice-tower', 'pointella-tower.apk', '2026-12-14T10:00:00Z'),
+    rel('dice', 'pointella-dice.apk', '2026-12-13T10:00:00Z'),
+    rel('app', 'pointella.apk', '2026-12-12T10:00:00Z')
+  ];
+  return [];
+};
+
+async function load(hash = '') {
+  document.querySelector('iframe')?.remove();
+  const f = document.createElement('iframe');
+  f.src = '../index.html' + hash;
+  document.body.append(f);
+  await new Promise(r => f.onload = r);
+  const d = f.contentDocument;
+  await until(() => d.querySelectorAll('#list .card').length >= 4);
+  return f;
+}
+
+(async () => {
+  try {
+    let f = await load();
+    let d = f.contentDocument, W = f.contentWindow;
+    const cards = [...d.querySelectorAll('#list .card')];
+    check('cards: Pointella, Pointella Dice, Pointella Tower, other repo (site repo left out)',
+      cards.map(c => c.id).join() === 'pointella,pointella-dice,pointella-tower,other-thing');
+
+    // The new Pointella Tower card
+    const tw = d.getElementById('pointella-tower');
+    check('Tower card: named Pointella Tower', tw && tw.querySelector('h2').textContent === 'Pointella Tower');
+    check('... says what it is (tower, two D20s, crit/fumble, D6 set)',
+      /tower/i.test(tw.textContent) && /D20/.test(tw.textContent) && /crit/i.test(tw.textContent) && /fumble/i.test(tw.textContent) && /D6/.test(tw.textContent));
+    const twApk = tw.querySelector('a.btn.apk');
+    check('... APK button gets pointella-tower.apk from release dice-tower', twApk && twApk.href === U + 'dice-tower/pointella-tower.apk');
+    const twPlay = tw.querySelector('a.btn.main');
+    check('... "Play in browser" opens the Tower table (games/dice.html?game=tw1)',
+      twPlay && twPlay.textContent === 'Play in browser' && twPlay.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html?game=tw1');
+    const img = tw.querySelector('.pic img');
+    check('... its picture loads', img && await until(() => img.complete && img.naturalWidth > 0));
+    check('... the picture opens the browser version too', tw.querySelector('a.pic').href === twPlay.href);
+
+    // Pointella's own APK is not taken from an app release
+    const pApk = await until(() => d.querySelector('#pointella a.btn.apk'));
+    check("Pointella's own APK stays pointella.apk (not the newer tower/dice ones)", pApk && pApk.href === U + 'app/pointella.apk');
+
+    // Every card: a browser button where there is one, and a link button
+    check('Pointella card: "Open in browser" goes to its site',
+      d.querySelector('#pointella a.btn.main')?.textContent === 'Open in browser' &&
+      d.querySelector('#pointella a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/');
+    check('Pointella Dice card: "Play in browser" opens games/dice.html',
+      d.querySelector('#pointella-dice a.btn.main')?.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html');
+    check('a repo with no site gets no browser button', !d.querySelector('#other-thing a.btn.main'));
+    check('every card has one 🔗 Link button', cards.every(c => c.querySelectorAll(':scope > .link').length === 1));
+    check('... each sized for a finger (36 px or more high)', cards.every(c => c.querySelector('.link').getBoundingClientRect().height >= 36));
+
+    // Tap Link: the card's direct address goes to the clipboard
+    let copied = null;
+    Object.defineProperty(W.navigator, 'clipboard', { configurable: true, value: { writeText: async t => { copied = t; } } });
+    const lb = tw.querySelector('.link');
+    tap(lb);
+    await until(() => copied);
+    const base = W.location.href.split('#')[0];
+    check('tap 🔗 Link on Tower copies the page address + #pointella-tower', copied === base + '#pointella-tower');
+    check('... and the button says it was copied', await until(() => lb.textContent === '✓ Copied'));
+    check('... then goes back to 🔗 Link', await until(() => lb.textContent === '🔗 Link', 3000));
+    copied = null;
+    tap(d.querySelector('#pointella .link'));
+    await until(() => copied);
+    check('Link on Pointella copies #pointella', copied === base + '#pointella');
+
+    // When the clipboard API refuses, the address still shows on the button
+    Object.defineProperty(W.navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('no'); } } });
+    const ex = d.execCommand; d.execCommand = () => false;
+    const lb2 = d.querySelector('#pointella-dice .link');
+    tap(lb2);
+    check('no clipboard: the button shows the link to copy by hand', await until(() => lb2.textContent === base + '#pointella-dice'));
+    d.execCommand = ex;
+
+    // Opening a direct link: the page jumps to that card and marks it
+    f = await load('#pointella-tower');
+    d = f.contentDocument; W = f.contentWindow;
+    const t2 = d.getElementById('pointella-tower');
+    const top = await until(() => { const y = t2.getBoundingClientRect().top; return y >= 0 && y < 60 ? String(y) : null; });
+    check('opening ...#pointella-tower scrolls the Tower card to the top', top !== null);
+    check('... and makes it glow', t2.classList.contains('hit'));
+    // Changing the # later jumps again
+    W.location.hash = '#pointella';
+    const p = d.getElementById('pointella');
+    check('changing to #pointella jumps to the Pointella card and marks it',
+      await until(() => p.classList.contains('hit') && Math.abs(p.getBoundingClientRect().top) < 60));
+    W.location.hash = '#nothing-here';
+    await sleep(100);
+    check('an unknown # does not break the page', d.querySelectorAll('#list .card').length === 4);
+  } catch (e) {
+    check('no error: ' + (e && e.stack || e), false);
+  }
+  document.querySelector('iframe')?.remove();
+  delete window.__siteFake;
+  const n = lines.length;
+  out.textContent = lines.join('\n') + '\n' + (fails ? `${n} checks, ${fails} FAILED` : `${n} checks, all passed`);
+})();
+</script>
+</body>
+</html>
