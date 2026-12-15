@@ -40,6 +40,7 @@ window.__siteFake = async url => {
   ];
   if (url.includes('/repos/phexdsa-ui/pointella/releases')) return [
     // Newest first: the app releases must never become Pointella's own APK.
+    rel('lms', 'pointella-lms.apk', '2026-12-15T10:00:00Z'),
     rel('dice-tower', 'pointella-tower.apk', '2026-12-14T10:00:00Z'),
     rel('dice', 'pointella-dice.apk', '2026-12-13T10:00:00Z'),
     rel('app', 'pointella.apk', '2026-12-12T10:00:00Z')
@@ -54,7 +55,7 @@ async function load(hash = '') {
   document.body.append(f);
   await new Promise(r => f.onload = r);
   const d = f.contentDocument;
-  await until(() => d.querySelectorAll('#list .card').length >= 4);
+  await until(() => d.querySelectorAll('#list .card').length >= 5);
   return f;
 }
 
@@ -63,8 +64,22 @@ async function load(hash = '') {
     let f = await load();
     let d = f.contentDocument, W = f.contentWindow;
     const cards = [...d.querySelectorAll('#list .card')];
-    check('cards: Pointella, Pointella Dice, Pointella Tower, other repo (site repo left out)',
-      cards.map(c => c.id).join() === 'pointella,pointella-dice,pointella-tower,other-thing');
+    check('cards: Pointella, Last Man Standing, Pointella Dice, Pointella Tower, other repo (site repo left out)',
+      cards.map(c => c.id).join() === 'pointella,last-man-standing,pointella-dice,pointella-tower,other-thing');
+
+    // The Last Man Standing card
+    const lm = d.getElementById('last-man-standing');
+    check('Last Man Standing card: named so', lm && lm.querySelector('h2').textContent === 'Last Man Standing');
+    check('... says what it is (fleets, mothership, teams)',
+      /fleet/i.test(lm.textContent) && /mothership/i.test(lm.textContent) && /team/i.test(lm.textContent));
+    const lmApk = lm.querySelector('a.btn.apk');
+    check('... APK button gets pointella-lms.apk from release lms', lmApk && lmApk.href === U + 'lms/pointella-lms.apk');
+    const lmPlay = lm.querySelector('a.btn.main');
+    check('... "Play in browser" opens games/lms.html',
+      lmPlay && lmPlay.textContent === 'Play in browser' && lmPlay.href === 'https://phexdsa-ui.github.io/pointella/games/lms.html');
+    const lmImg = lm.querySelector('.pic img');
+    check('... its picture loads', lmImg && await until(() => lmImg.complete && lmImg.naturalWidth > 0));
+    check('... the picture opens the browser version too', lm.querySelector('a.pic').href === lmPlay.href);
 
     // The new Pointella Tower card
     const tw = d.getElementById('pointella-tower');
@@ -82,7 +97,7 @@ async function load(hash = '') {
 
     // Pointella's own APK is not taken from an app release
     const pApk = await until(() => d.querySelector('#pointella a.btn.apk'));
-    check("Pointella's own APK stays pointella.apk (not the newer tower/dice ones)", pApk && pApk.href === U + 'app/pointella.apk');
+    check("Pointella's own APK stays pointella.apk (not the newer lms/tower/dice ones)", pApk && pApk.href === U + 'app/pointella.apk');
 
     // Every card: a browser button where there is one, and a link button
     check('Pointella card: "Open in browser" goes to its site',
@@ -118,6 +133,11 @@ async function load(hash = '') {
     d.execCommand = ex;
 
     // Opening a direct link: the page jumps to that card and marks it
+    f = await load('#last-man-standing');
+    d = f.contentDocument; W = f.contentWindow;
+    const l2 = d.getElementById('last-man-standing');
+    check('opening ...#last-man-standing scrolls that card to the top and makes it glow',
+      await until(() => { const y = l2.getBoundingClientRect().top; return y >= 0 && y < 60 && l2.classList.contains('hit'); }));
     f = await load('#pointella-tower');
     d = f.contentDocument; W = f.contentWindow;
     const t2 = d.getElementById('pointella-tower');
@@ -131,7 +151,7 @@ async function load(hash = '') {
       await until(() => p.classList.contains('hit') && Math.abs(p.getBoundingClientRect().top) < 60));
     W.location.hash = '#nothing-here';
     await sleep(100);
-    check('an unknown # does not break the page', d.querySelectorAll('#list .card').length === 4);
+    check('an unknown # does not break the page', d.querySelectorAll('#list .card').length === 5);
   } catch (e) {
     check('no error: ' + (e && e.stack || e), false);
   }
