@@ -172,6 +172,10 @@ const GAMES = {
 // taken for the repo's own card. pic is a path in this site, open one in the repo.
 const APPS = {
   'pointella': [{
+    name: 'Last Man Standing', tag: 'lms', pic: 'img/last-man-standing.jpg', open: 'games/lms.html',
+    about: 'A fleet battle on a huge dot map: your mothership sends five fleets, teams of 2 to 100 fight it out with bots, and the last mothership standing wins.',
+    apk: `https://github.com/${USER}/pointella/releases/download/lms/pointella-lms.apk`
+  }, {
     name: 'Pointella Dice', tag: 'dice', pic: 'img/pointella-dice.jpg', open: 'games/dice.html',
     about: 'A 3D dice table on its own: roll, set dice aside, make your own sets. Opens on Crosses & pips.',
     apk: `https://github.com/${USER}/pointella/releases/download/dice/pointella-dice.apk`
@@ -225,7 +229,7 @@ async function findApk(repo) {
 }
 
 // Card ids for direct links: the repo name, or the app's name in lower case
-// with dashes (#pointella, #pointella-dice, #pointella-tower).
+// with dashes (#pointella, #last-man-standing, #pointella-dice, #pointella-tower).
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const linkTo = id => location.href.split('#')[0] + '#' + id;
 async function copyText(text) {
