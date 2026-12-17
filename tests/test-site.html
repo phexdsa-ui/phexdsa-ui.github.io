@@ -89,11 +89,16 @@ async function load(hash = '') {
     check('Tower card: named Pointella Tower', tw && tw.querySelector('h2').textContent === 'Pointella Tower');
     check('... says what it is (tower, two D20s, crit/fumble, D6 set)',
       /tower/i.test(tw.textContent) && /D20/.test(tw.textContent) && /crit/i.test(tw.textContent) && /fumble/i.test(tw.textContent) && /D6/.test(tw.textContent));
+    const twIcon = tw.querySelector('h2 img.appicon');
+    check('... shows the Tower app\'s own icon next to its name, round', twIcon && /img\/pointella-tower-icon\.png$/.test(twIcon.src) && getComputedStyle(twIcon).borderRadius === '50%');
+    check('... the other app cards have no icon there (none of their own yet)', ['last-man-standing', 'pointella-dice'].every((id) => !d.getElementById(id).querySelector('h2 img')));
+    const iconLoads = twIcon ? new Promise((ok) => { const im = new Image(); im.onload = () => ok(im.naturalWidth > 0); im.onerror = () => ok(false); im.src = twIcon.src; }) : Promise.resolve(false);
     const twApk = tw.querySelector('a.btn.apk');
     check('... APK button gets pointella-tower.apk from release dice-tower', twApk && twApk.href === U + 'dice-tower/pointella-tower.apk');
     const twPlay = tw.querySelector('a.btn.main');
     check('... "Play in browser" opens the Tower table (games/dice.html?game=tw1)',
       twPlay && twPlay.textContent === 'Play in browser' && twPlay.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html?game=tw1');
+    check('... its icon loads', await iconLoads);
     const img = tw.querySelector('.pic img');
     check('... its picture loads', img && await until(() => img.complete && img.naturalWidth > 0));
     check('... the picture opens the browser version too', tw.querySelector('a.pic').href === twPlay.href);
