@@ -21,6 +21,12 @@ These are **not** covered by the MIT licence. All rights reserved by Phex:
 | The Pointella thumbnails and demo video the page shows (loaded from the Pointella site) | `thumbs/` and `media/demo/` in [pointella](https://github.com/phexdsa-ui/pointella) |
 | Any other images, clips and artwork of this site | `img/` and wherever this site shows them |
 
+## 3. Fonts: SIL Open Font License
+
+`fonts/Fredoka.ttf` and `fonts/Bungee-Regular.ttf` are under the SIL Open
+Font License 1.1 (`fonts/OFL-Fredoka.txt`, `fonts/OFL-Bungee.txt`), the
+same files Pointella uses.
+
 Without Phex's written permission you may not copy, change or share these
 files, or use the name for your own app, site or product. You can reuse the
 page code for your own site with your own pictures.
