@@ -109,6 +109,30 @@ async function load(hash = '') {
     check('every card has one 🔗 Link button', cards.every(c => c.querySelectorAll(':scope > .link').length === 1));
     check('... each sized for a finger (36 px or more high)', cards.every(c => c.querySelector('.link').getBoundingClientRect().height >= 36));
 
+    // The look: Pointella's brand (night ground, the face's blue, Fredoka and Bungee)
+    const cs = el => W.getComputedStyle(el);
+    check('text is Fredoka, the title Bungee', cs(d.body).fontFamily.includes('Fredoka') && cs(d.querySelector('h1')).fontFamily.includes('Bungee'));
+    check('... and the fonts load', await until(() => d.fonts.check('16px Fredoka') && d.fonts.check('16px Bungee'), 4000));
+    check('the ground is night (#05070f)', cs(d.body).backgroundColor === 'rgb(5, 7, 15)');
+    check('each card has one filled button, in the face\'s blue', cards.every(c => c.querySelectorAll('.btn.main').length <= 1)
+      && [...d.querySelectorAll('.btn.main')].every(b => cs(b).backgroundColor === 'rgb(64, 140, 255)'));
+    check('the app and the code are quiet (no fill)', [...d.querySelectorAll('.btn.apk, .btn.code')].every(b => cs(b).backgroundColor === 'rgba(0, 0, 0, 0)'));
+    check('buttons are pills 44 px high', [...d.querySelectorAll('.btn')].every(b => b.getBoundingClientRect().height >= 44
+      && parseFloat(cs(b).borderTopLeftRadius) >= 22));
+    check('no orange anywhere', ![...d.querySelectorAll('*')].some(el => /255, 184, 107/.test(cs(el).backgroundColor + cs(el).color)));
+    check('the faces keep their blue (no colour cycling)', [...d.querySelectorAll('.side, .top-face img, .faces img')].every(i => cs(i).animationName === 'none'));
+    check('no "Formerly", language or "updated" lines', !/Formerly|updated (today|yesterday|\d)|JavaScript/.test(d.getElementById('list').innerText));
+    const chips = [...d.querySelectorAll('#pointella .games .row a')];
+    check('on a phone the games row shows All games and four more', chips.length === 9 && chips.filter(a => a.getClientRects().length).length === 5);
+    f.style.width = '1200px';
+    await sleep(150);
+    const lmR = lm.getBoundingClientRect(), dcR = d.getElementById('pointella-dice').getBoundingClientRect(), pR = d.getElementById('pointella').getBoundingClientRect();
+    check('wide: the apps sit two by two, the project card spans both', Math.abs(lmR.top - dcR.top) < 2 && dcR.left > lmR.right && pR.width > lmR.width * 1.8,
+    );
+    check('wide: every game chip shows', chips.every(a => a.getClientRects().length));
+    f.style.width = '';
+    await sleep(150);
+
     // Tap Link: the card's direct address goes to the clipboard
     let copied = null;
     Object.defineProperty(W.navigator, 'clipboard', { configurable: true, value: { writeText: async t => { copied = t; } } });
