@@ -106,8 +106,10 @@ async function load(hash = '') {
     check('Pointella card: "Open in browser" goes to its site',
       d.querySelector('#pointella a.btn.main')?.textContent === 'Open in browser' &&
       d.querySelector('#pointella a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/');
-    check('Pointella Dice card: "Play in browser" opens games/dice.html',
-      d.querySelector('#pointella-dice a.btn.main')?.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html');
+    check('Pointella Dice card: "Play in browser" opens Crosses & pips (?game=s1), never the last game played',
+      d.querySelector('#pointella-dice a.btn.main')?.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html?game=s1');
+    check('... its picture opens the same', d.querySelector('#pointella-dice a.pic')?.href === d.querySelector('#pointella-dice a.btn.main').href);
+    check('... its Android app is the dice APK, not the Tower', d.querySelector('#pointella-dice a.btn.apk')?.href === U + 'dice/pointella-dice.apk');
     check('a repo with no site gets no browser button', !d.querySelector('#other-thing a.btn.main'));
     check('every card has one 🔗 Link button', cards.every(c => c.querySelectorAll(':scope > .link').length === 1));
     check('... each sized for a finger (36 px or more high)', cards.every(c => c.querySelector('.link').getBoundingClientRect().height >= 36));
