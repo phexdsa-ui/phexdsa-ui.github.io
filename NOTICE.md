@@ -21,6 +21,11 @@ These are **not** covered by the MIT licence. All rights reserved by Phex:
 | The Pointella thumbnails and demo video the page shows (loaded from the Pointella site) | `thumbs/` and `media/demo/` in [pointella](https://github.com/phexdsa-ui/pointella) |
 | Any other images, clips and artwork of this site | `img/` and wherever this site shows them |
 
+The heroine and hero in `img/characters.jpg` and in the plans clip
+(`media/demo/lms-plans.mp4` in pointella) are third-party models under CC BY
+4.0, credited in Pointella's
+[docs/characters.md](https://github.com/phexdsa-ui/pointella/blob/main/docs/characters.md).
+
 ## 3. Fonts: SIL Open Font License
 
 `fonts/Fredoka.ttf` and `fonts/Bungee-Regular.ttf` are under the SIL Open
