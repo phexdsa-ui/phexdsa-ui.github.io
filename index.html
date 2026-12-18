@@ -61,7 +61,8 @@
   @media (prefers-reduced-motion: reduce) { .side, .top-face img, .faces .row img { animation:none; } }
   /* Two columns once there is room; a project's own card spans both. */
   .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items:start; }
-  .grid > .card:not(.app) { grid-column: 1 / -1; }
+  .grid > .card:not(.app), .grid > .card.wide { grid-column: 1 / -1; }
+  .card.wide .pic img, .card.wide .pic video { aspect-ratio: 16 / 9; object-fit:contain; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:16px 16px 14px; overflow:hidden; }
   .clip { display:flex; justify-content:center; background:#000; margin:-16px -16px 0; }
   .clip { gap: 2px; }
@@ -183,8 +184,15 @@ const GAMES = {
 // Apps built from a repo that ship as their own APK, each with its own card
 // right after the repo's card. tag = its release; that release's APK is never
 // taken for the repo's own card. pic is a path in this site, open one in the repo.
+// Optional: no apk (a page only), meta (the small line, default "Part of <repo>"),
+// watch (a video to open with controls, as the filled button when there is no
+// open), wide (takes the whole row: a landscape clip).
 const APPS = {
   'pointella': [{
+    name: 'Last Man Standing: what comes next', meta: 'In the works · Last Man Standing', wide: true,
+    pic: PT + 'media/demo/lms-plans.jpg', clip: PT + 'media/demo/lms-plans.mp4', watch: PT + 'media/demo/lms-plans.mp4',
+    about: 'The heroes in dots, then mock-ups of the chill galaxy: 400 star systems, scouting planets, a space whale friend, the core with its ancient tech, and the vault titan with its guards and swarms.'
+  }, {
     name: 'Last Man Standing', tag: 'lms', pic: 'img/last-man-standing-poster.jpg', open: 'games/lms.html',
     clip: 'img/last-man-standing.mp4', // Phex's clip of the game, looping muted in the card
     about: 'A fleet battle on a huge dot map: your mothership sends five fleets, teams of 2 to 100 fight it out with bots or people online, and the last mothership standing wins.',
@@ -197,9 +205,12 @@ const APPS = {
     name: 'Pointella Tower', tag: 'dice-tower', pic: 'img/pointella-tower.jpg', icon: 'img/pointella-tower-icon.png', open: 'games/dice.html?game=tw1', // icon: the Tower app's launcher icon (pointella android/dice/src/tower)
     about: 'The dice table on a tower: a Pointella head tower, two Pointella Dots D20s (🐾 1 is a crit, 20 a fumble, rerolls allowed) and a D6 set at the side.',
     apk: `https://github.com/${USER}/pointella/releases/download/dice-tower/pointella-tower.apk`
+  }, {
+    name: 'Characters in dots', pic: 'img/characters.jpg', open: 'games/characters.html',
+    about: 'A heroine and a hero as 3D models of glowing dots: they blink, look round, talk and take moods, with the same engine as the face.'
   }]
 };
-const appTags = repo => (APPS[repo] || []).map(a => a.tag);
+const appTags = repo => (APPS[repo] || []).map(a => a.tag).filter(Boolean);
 const picUrl = (repo, path) => `https://${USER}.github.io/${repo}/${path}`;
 const rawUrl = (repo, path) => `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/${path}`;
 
@@ -330,16 +341,18 @@ function clipOf(a) {
 function appCard(r, a) {
   const site = `https://${USER}.github.io/${r.name}/`;
   const open = a.open ? site + a.open : null;
+  const go = open || a.watch || a.apk;
   const id = slug(a.name);
-  return $('article', { class: 'card app', id, 'data-app': a.tag }, [
+  return $('article', { class: 'card app' + (a.wide ? ' wide' : ''), id, 'data-app': a.tag || id }, [
     linkBtn(id, a.name),
-    $('a', { class: 'pic', href: open || a.apk }, [a.clip ? clipOf(a) : $('img', { src: a.pic, alt: a.name, loading: 'lazy', decoding: 'async' })]),
-    $('div', { class: 'meta', text: 'Part of ' + (NAMES[r.name] || r.name) }),
-    $('h2', {}, [a.icon && $('img', { class: 'appicon', src: a.icon, alt: '', width: 44, height: 44, decoding: 'async' }), $('a', { href: open || a.apk, text: a.name })]),
+    $('a', { class: 'pic', href: go }, [a.clip ? clipOf(a) : $('img', { src: a.pic, alt: a.name, loading: 'lazy', decoding: 'async' })]),
+    $('div', { class: 'meta', text: a.meta || 'Part of ' + (NAMES[r.name] || r.name) }),
+    $('h2', {}, [a.icon && $('img', { class: 'appicon', src: a.icon, alt: '', width: 44, height: 44, decoding: 'async' }), $('a', { href: go, text: a.name })]),
     $('p', { text: a.about }),
     $('div', { class: 'btns' }, [
       open && $('a', { class: 'btn main', href: open, text: 'Play in browser' }),
-      $('a', { class: 'btn apk', href: a.apk, text: '📱 Android app' }),
+      !open && a.watch && $('a', { class: 'btn main', href: a.watch, text: '▶ Watch' }),
+      a.apk && $('a', { class: 'btn apk', href: a.apk, text: '📱 Android app' }),
       $('a', { class: 'btn code', href: r.html_url, text: 'Code' })
     ])
   ]);
