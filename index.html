@@ -63,9 +63,9 @@
   .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items:start; }
   .grid > .card:not(.app), .grid > .card.wide { grid-column: 1 / -1; }
   .card.wide .pic img, .card.wide .pic video { aspect-ratio: 16 / 9; object-fit:contain; }
-  /* A tall picture on a wide card: whole, at its own 4:5 shape, never taller than 720 px. */
+  /* A tall picture on a wide card: whole, at its own 9:16 shape, never taller than 720 px. */
   .card.wide.tall .pic { background:var(--bg); }
-  .card.wide.tall .pic img { aspect-ratio: 4 / 5; max-height: 720px; object-fit:contain; }
+  .card.wide.tall .pic img { aspect-ratio: 9 / 16; max-height: 720px; object-fit:contain; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:16px 16px 14px; overflow:hidden; }
   .clip { display:flex; justify-content:center; background:#000; margin:-16px -16px 0; }
   .clip { gap: 2px; }
@@ -194,10 +194,10 @@ const GAMES = {
 // open), wide (takes the whole row: a landscape clip).
 const APPS = {
   'pointella': [{
-    // A tall picture (4:5) on a wide card, shown whole; See it big opens the full-size file.
+    // A tall picture (9:16) on a wide card, shown whole; See it big opens the full-size file.
     name: 'Last Man Standing: the new ships and heroes', meta: 'New today · Last Man Standing', wide: true, tall: true,
     pic: 'img/lms-new-assets-card.jpg', see: 'img/lms-new-assets.jpg',
-    about: 'The story scene, the frigate, destroyer and cruiser in team colours, a ship battle, the textured warrior and mechanic and the green-haired man. Every picture is a real frame from the game\'s pages.'
+    about: 'The story scene, the twelve new ships in the Terran, alien and dice sets, a ship battle, a boss fight and the cast: Ivan, Nova, Jade, Marek, Rook, Spike, Nyx, Vesper and Bärchen. Every picture is a real frame from the game\'s pages.'
   }, {
     name: 'Last Man Standing: what comes next', meta: 'In the works · Last Man Standing', wide: true,
     pic: PT + 'media/demo/lms-plans.jpg', clip: PT + 'media/demo/lms-plans.mp4', watch: PT + 'media/demo/lms-plans.mp4',
