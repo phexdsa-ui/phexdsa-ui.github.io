@@ -84,6 +84,7 @@ async function load(hash = '') {
     check('Characters card: "Play in browser" opens games/characters.html', chPlay && chPlay.href === 'https://phexdsa-ui.github.io/pointella/games/characters.html');
     check('... no Android app button, and part of Pointella', !ch.querySelector('a.btn.apk') && ch.querySelector('.meta').textContent === 'Part of Pointella');
     const chImg = ch.querySelector('a.pic img');
+    ch.scrollIntoView({ block: 'center' }); // its picture loads lazily, when a person scrolls to it
     check('... its picture loads', !!chImg && await until(() => chImg.complete && chImg.naturalWidth > 0));
 
     // The Pointella card's clips: the demo, the menu, and the mechanic turning (characters)
@@ -125,6 +126,7 @@ async function load(hash = '') {
       twPlay && twPlay.textContent === 'Play in browser' && twPlay.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html?game=tw1');
     check('... its icon loads', await iconLoads);
     const img = tw.querySelector('.pic img');
+    tw.scrollIntoView({ block: 'center' });
     check('... its picture loads', img && await until(() => img.complete && img.naturalWidth > 0));
     check('... the picture opens the browser version too', tw.querySelector('a.pic').href === twPlay.href);
 
@@ -170,7 +172,7 @@ async function load(hash = '') {
     await until(() => npImg.complete && npImg.naturalWidth > 0, 8000);
     const npR = np.getBoundingClientRect(), niR = npImg.getBoundingClientRect();
     check('wide: the new assets picture card takes the whole row, first after the project card', Math.abs(npR.width - pR.width) < 2 && cards[1] === np, `${npR.width} vs ${pR.width}`);
-    check('... its picture is whole (4:5 file, contained) and no taller than 720 px', npImg.naturalWidth * 5 === npImg.naturalHeight * 4 && cs(npImg).objectFit === 'contain' && niR.height <= 721 && niR.height > 600, `${niR.width} x ${niR.height}`);
+    check('... its picture is whole (9:16 file, contained) and no taller than 720 px', npImg.naturalWidth * 16 === npImg.naturalHeight * 9 && cs(npImg).objectFit === 'contain' && niR.height <= 721 && niR.height > 600, `${niR.width} x ${niR.height}`);
     check('... its button is See it big and opens the full-size picture', [...np.querySelectorAll('.btn.main')].map(b => b.textContent + ' ' + b.getAttribute('href')).join() === 'See it big img/lms-new-assets.jpg'
       && np.querySelector('.pic').getAttribute('href') === 'img/lms-new-assets.jpg');
     check('... and the full-size picture is there', await fetch(new URL('img/lms-new-assets.jpg', f.contentWindow.location.href), { method: 'HEAD' }).then(r => r.ok).catch(() => false));
