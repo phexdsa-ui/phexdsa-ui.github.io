@@ -11,12 +11,12 @@
      the only glow, Fredoka for text and Bungee for titles (OFL, in fonts/). */
   @font-face { font-family: 'Fredoka'; src: url('fonts/Fredoka.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
   @font-face { font-family: 'Bungee'; src: url('fonts/Bungee-Regular.ttf') format('truetype'); font-display: swap; }
-  :root { --bg:#05070f; --card:#121a33; --line:#2a3d6b; --rim:#5878b8; --text:#eaf0ff; --dim:#9fb0d4;
+  :root { --bg:#05070f; --card:#121a33; --n6:#1b2647; --n8:#0a0e1f; --line:#2a3d6b; --rim:#5878b8; --text:#eaf0ff; --dim:#9fb0d4;
     --accent:#408cff; --accent-soft:#8fbaff; --on-accent:#04122b; --glow: 0 0 18px rgba(64,140,255,.45);
     --font-text: 'Fredoka', system-ui, sans-serif; --font-display: 'Bungee', 'Fredoka', system-ui, sans-serif; }
   * { box-sizing: border-box; }
   html, body { margin:0; background:var(--bg); color:var(--text); font: 16px/1.5 var(--font-text); }
-  html { overflow-x: clip; }
+  html { overflow-x: clip; scroll-padding-top: 48px; }
   /* --W: width of a big side face. Each side column is at least half of it,
      so when the window narrows a face is cut by the screen edge, never by
      the cards. */
@@ -59,14 +59,54 @@
     header p { font-size: .9rem; }
   }
   @media (prefers-reduced-motion: reduce) { .side, .top-face img, .faces .row img { animation:none; } }
+
+  /* The tabs (Pointella's .pt-tabs: cut corners, the open one lit with a row of dots) stay on top. */
+  #nav { position:sticky; top:0; z-index:5; background:rgba(5,7,15,.95); padding: max(6px, env(safe-area-inset-top)) 8px 0; }
+  .tabs { display:flex; gap:3px; align-items:flex-end; max-width:1000px; margin:0 auto; border-bottom:1.5px solid rgba(88,120,184,.6); }
+  .tab { flex:1 1 0; min-width:0; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:7px; position:relative; text-decoration:none;
+    color:var(--dim); font: 400 13px/1 var(--font-display); letter-spacing:.6px; white-space:nowrap; background:linear-gradient(var(--card), var(--n8));
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%, 0 9px); }
+  .tab[hidden] { display:none; }
+  .tab.on { height:42px; color:var(--text); background:linear-gradient(#234173, var(--card) 80%); }
+  .tab.on::before { content:""; position:absolute; left:12px; right:12px; top:3px; height:3px; filter:drop-shadow(0 0 3px var(--accent));
+    background:radial-gradient(circle, var(--accent-soft) 1.2px, transparent 1.6px) 0 0 / 6px 3px repeat-x; }
+  .tab:focus-visible { outline:2px dotted var(--accent); outline-offset:-5px; }
+  .tab canvas.di, .btn canvas.di { width:22px; height:22px; flex:none; }
+  @media (max-width: 619px) { .tab { flex-direction:column; gap:3px; height:48px; font: 500 11px/1 var(--font-text); letter-spacing:0; } .tab.on { height:52px; } }
+
+  section { padding-top: 26px; }
+  section[hidden] { display:none; }
+  section > h2 { display:flex; align-items:center; gap:8px; margin:0 0 8px; font: 400 1.15rem/1.2 var(--font-display); letter-spacing:1px; color:var(--accent-soft); }
+  section > h2 .ti { width:28px; height:28px; flex:none; } section > h2 .ti:empty { display:none; } section > h2 canvas { width:28px; height:28px; display:block; }
+  section > p { margin:-4px 0 12px; color:var(--dim); font-size:.92rem; }
+
+  /* Small cards (resources, news): a picture, a name, a line. */
+  .tiles { display:grid; gap:10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 760px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap:14px; } }
+  .tile { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); text-decoration:none; }
+  a.tile:hover, a.tile:focus-visible { border-color:var(--accent); box-shadow:var(--glow); outline:none; }
+  .tile { scroll-margin-top: 20px; }
+  .tile img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#000; }
+  .tile .txt { display:flex; flex-direction:column; gap:3px; padding:9px 11px 11px; }
+  .tile b { font: 600 1rem/1.2 var(--font-text); }
+  .tile time { font: 400 .7rem/1.2 var(--font-display); letter-spacing:.5px; color:var(--accent-soft); }
+  .tile .about { color:var(--dim); font-size:.82rem; line-height:1.35; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; line-clamp:4; overflow:hidden; }
+  #newsList .tile:first-child { grid-column:1 / -1; }
+  #newsList .tile:first-child img { aspect-ratio:16/9; }
+  @media (min-width: 480px) { #newsList .tile:first-child { flex-direction:row; align-items:center; } #newsList .tile:first-child img { width:50%; }
+    #newsList .tile:first-child .txt { flex:1; min-width:0; padding:14px 18px; } #newsList .tile:first-child b { font-size:1.35rem; } }
+  .more { margin-top:12px; }
+
   /* Two columns once there is room; a project's own card spans both. */
-  .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items:start; }
+  .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items:stretch; }
   .grid > .card:not(.app), .grid > .card.wide { grid-column: 1 / -1; }
   .card.wide .pic img, .card.wide .pic video { aspect-ratio: 16 / 9; object-fit:contain; }
-  /* A tall picture on a wide card: whole, at its own 9:16 shape, never taller than 720 px. */
-  .card.wide.tall .pic { background:var(--bg); }
-  .card.wide.tall .pic img { aspect-ratio: 9 / 16; max-height: 720px; object-fit:contain; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:16px 16px 14px; overflow:hidden; }
+  /* A tall picture (9:16) stands beside its words once there is room, whole, never taller than 720 px. */
+  .card.tall .pic { background:var(--bg); }
+  .card.tall .pic img { aspect-ratio: 9 / 16; max-height: 720px; object-fit:contain; }
+  @media (min-width: 760px) { .card.tall { display:grid; grid-template-columns: 40% 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap:22px; }
+    .card.tall .pic { grid-column:1; grid-row:1 / 6; margin:-16px 0 -14px -16px !important; border:0 !important; } .card.tall > :not(.pic) { grid-column:2; } .card.tall .meta { grid-row:2; } .card.tall h2 { grid-row:3; } .card.tall p { grid-row:4; } .card.tall .btns { grid-row:5; align-self:start; margin-top:0; } }
+  .card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:16px 16px 14px; overflow:hidden; }
   .clip { display:flex; justify-content:center; background:#000; margin:-16px -16px 0; }
   .clip { gap: 2px; }
   /* Widths follow each clip's ratio (set as flex-grow), so heights match. */
@@ -98,26 +138,23 @@
   @media (max-width: 620px) { .games .row a:nth-child(n+6) { display:none; } }
   .meta { font: 400 .7rem/1.2 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color:var(--accent-soft); margin:0 0 6px; }
   /* One filled pill per card (the way in); the app is a quiet pill, the code a plain link. */
-  .btns { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .btns { margin-top:auto; padding-top:4px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .btn { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; text-decoration:none;
     font: 500 .95rem/1 var(--font-text); border:1.5px solid var(--rim); color:var(--text); background:transparent; }
   .btn:hover, .btn:focus-visible { border-color:var(--accent); }
   .btn.main { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; box-shadow: var(--glow); }
   .btn.code { border-color:transparent; color:var(--dim); padding:0 10px; }
-  /* Copy a direct link to this card (#id), to send to someone. */
-  .card { position:relative; scroll-margin-top: 16px; }
-  .link { position:absolute; top:10px; right:10px; z-index:2; display:inline-flex; align-items:center; gap:6px;
-    height:36px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.22);
-    background:rgba(5,7,15,.72); color:var(--text); font-family:inherit; font-weight:600; font-size:.85rem; cursor:pointer;
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .link:hover, .link:focus-visible { border-color:var(--accent); outline:none; }
+  /* Copy a direct link to this card (#id), to send to someone: in the row of buttons, never on the picture
+     (Phex 2026-12-21: "overlaps like those are a nogo"). */
+  .card { position:relative; scroll-margin-top: 20px; }
+  button.btn { cursor:pointer; }
+  .link { margin-left:auto; border-color:transparent; color:var(--dim); padding:0 12px; }
   .link.done { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
-  .card.plain .link { position:static; float:right; margin:-4px -4px 0 8px; }
   /* The card a link pointed at glows once. */
-  .card.hit { animation: hit 2.4s ease-out 1; }
+  .card.hit, .tile.hit { animation: hit 2.4s ease-out 1; }
   @keyframes hit { 0%, 40% { border-color:var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 28px rgba(64,140,255,.45); }
     100% { border-color:var(--line); box-shadow:none; } }
-  @media (prefers-reduced-motion: reduce) { .card.hit { animation:none; border-color:var(--accent); } }
+  @media (prefers-reduced-motion: reduce) { .card.hit, .tile.hit { animation:none; border-color:var(--accent); } }
   .note { color:var(--dim); font-size:.85rem; margin-top:24px; }
   footer { text-align:center; color:var(--dim); font-size:.8rem; padding: 0 16px 32px; position:relative; }
   footer p { margin: 4px 0; }
@@ -134,11 +171,41 @@
   </div>
   <div class="top-face r" aria-hidden="true"><img src="img/face-side.webp" alt=""></div>
 </header>
+<nav id="nav" aria-label="Sections"><div class="tabs">
+  <a class="tab on" href="#projects" data-ic="home"><span>Projects</span></a>
+  <a class="tab" href="#games" data-ic="games"><span>Games</span></a>
+  <a class="tab" href="#resources" data-ic="models" hidden><span>Resources</span></a>
+  <a class="tab" href="#news" data-ic="news" hidden><span>News</span></a>
+  <a class="tab" href="#watch" data-ic="film"><span>Watch</span></a>
+</div></nav>
 <div class="stage">
   <div class="wing l" aria-hidden="true"><img class="side" src="img/face-side.webp" alt=""></div>
   <main>
-    <div class="grid" id="list"></div>
-    <p class="note" id="note"></p>
+    <section id="projects">
+      <h2><i class="ti" data-ic="home"></i>Projects</h2>
+      <div class="grid" id="list"></div>
+      <p class="note" id="note"></p>
+    </section>
+    <section id="games">
+      <h2><i class="ti" data-ic="games"></i>Games</h2>
+      <p>Play in the browser, or take the Android app.</p>
+      <div class="grid" id="gameList"></div>
+    </section>
+    <section id="resources" hidden>
+      <h2><i class="ti" data-ic="models"></i>Resources</h2>
+      <p>The ships, characters and scenes the games are made from.</p>
+      <div class="tiles" id="resourceList"></div>
+    </section>
+    <section id="news" hidden>
+      <h2><i class="ti" data-ic="news"></i>News</h2>
+      <p>What changed in Pointella, newest first.</p>
+      <div class="tiles" id="newsList"></div>
+      <a class="btn more" href="https://phexdsa-ui.github.io/pointella/#news-section">All news</a>
+    </section>
+    <section id="watch">
+      <h2><i class="ti" data-ic="film"></i>Watch</h2>
+      <div class="grid" id="watchList"></div>
+    </section>
   </main>
   <div class="wing r" aria-hidden="true"><img class="side" src="img/face-side.webp" alt=""></div>
 </div>
@@ -189,35 +256,33 @@ const GAMES = {
 // Apps built from a repo that ship as their own APK, each with its own card
 // right after the repo's card. tag = its release; that release's APK is never
 // taken for the repo's own card. pic is a path in this site, open one in the repo.
+// in: the section it shows in, 'games' or 'watch'.
 // Optional: no apk (a page only), meta (the small line, default "Part of <repo>"),
 // watch (a video to open with controls, as the filled button when there is no
 // open), wide (takes the whole row: a landscape clip).
 const APPS = {
   'pointella': [{
     // A tall picture (9:16) on a wide card, shown whole; See it big opens the full-size file.
-    name: 'Last Man Standing: the new ships and heroes', meta: 'New today · Last Man Standing', wide: true, tall: true,
+    in: 'watch', name: 'Last Man Standing: the new ships and heroes', meta: 'Picture · Last Man Standing', wide: true, tall: true,
     pic: 'img/lms-new-assets-card.jpg', see: 'img/lms-new-assets.jpg',
     about: 'The story scene, the twelve new ships in the Terran, alien and dice sets, a ship battle, a boss fight and the cast: Ivan, Nova, Jade, Marek, Rook, Spike, Nyx, Vesper and Bärchen. Every picture is a real frame from the game\'s pages.'
   }, {
-    name: 'Last Man Standing: what comes next', meta: 'In the works · Last Man Standing', wide: true,
+    in: 'watch', name: 'Last Man Standing: what comes next', meta: 'In the works · Last Man Standing', wide: true,
     pic: PT + 'media/demo/lms-plans.jpg', clip: PT + 'media/demo/lms-plans.mp4', watch: PT + 'media/demo/lms-plans.mp4',
     about: 'The heroes in dots, then mock-ups of the chill galaxy: 400 star systems, scouting planets, a space whale friend, the core with its ancient tech, and the vault titan with its guards and swarms.'
   }, {
-    name: 'Last Man Standing', tag: 'lms', pic: 'img/last-man-standing-poster.jpg', open: 'games/lms.html',
+    in: 'games', name: 'Last Man Standing', tag: 'lms', pic: 'img/last-man-standing-poster.jpg', open: 'games/lms.html',
     clip: 'img/last-man-standing.mp4', // Phex's clip of the game, looping muted in the card
     about: 'A fleet battle on a huge dot map: your mothership sends five fleets, teams of 2 to 100 fight it out with bots or people online, and the last mothership standing wins.',
     apk: `https://github.com/${USER}/pointella/releases/download/lms/pointella-lms.apk`
   }, {
-    name: 'Pointella Dice', tag: 'dice', pic: 'img/pointella-dice.jpg', open: 'games/dice.html?game=s1', // always Crosses & pips, like the app (no ?game resumes the last game played, e.g. the Tower)
+    in: 'games', name: 'Pointella Dice', tag: 'dice', pic: 'img/pointella-dice.jpg', open: 'games/dice.html?game=s1', // always Crosses & pips, like the app (no ?game resumes the last game played, e.g. the Tower)
     about: 'A 3D dice table on its own: roll, set dice aside, make your own sets. Opens on Crosses & pips.',
     apk: `https://github.com/${USER}/pointella/releases/download/dice/pointella-dice.apk`
   }, {
-    name: 'Pointella Tower', tag: 'dice-tower', pic: 'img/pointella-tower.jpg', icon: 'img/pointella-tower-icon.png', open: 'games/dice.html?game=tw1', // icon: the Tower app's launcher icon (pointella android/dice/src/tower)
-    about: 'The dice table on a tower: a Pointella head tower, two Pointella Dots D20s (🐾 1 is a crit, 20 a fumble, rerolls allowed) and a D6 set at the side.',
+    in: 'games', name: 'Pointella Tower', tag: 'dice-tower', pic: 'img/pointella-tower.jpg', icon: 'img/pointella-tower-icon.png', open: 'games/dice.html?game=tw1', // icon: the Tower app's launcher icon (pointella android/dice/src/tower)
+    about: 'The dice table on a tower: a Pointella head tower, two Pointella Dots D20s (1 is a crit, 20 a fumble, rerolls allowed) and a D6 set at the side.',
     apk: `https://github.com/${USER}/pointella/releases/download/dice-tower/pointella-tower.apk`
-  }, {
-    name: 'Characters in dots', pic: 'img/characters.jpg', open: 'games/characters.html',
-    about: 'A heroine and a hero as 3D models of glowing dots: they blink, look round, talk and take moods, with the same engine as the face.'
   }]
 };
 const appTags = repo => (APPS[repo] || []).map(a => a.tag).filter(Boolean);
@@ -269,25 +334,29 @@ async function copyText(text) {
   t.remove(); return ok;
 }
 function linkBtn(id, name) {
-  const b = $('button', { type: 'button', class: 'link', title: 'Copy a direct link to ' + name,
-    'aria-label': 'Copy a direct link to ' + name, 'data-link': linkTo(id), text: '🔗 Link' });
+  const b = $('button', { type: 'button', class: 'btn link', title: 'Copy a direct link to ' + name,
+    'aria-label': 'Copy a direct link to ' + name, 'data-link': linkTo(id), text: 'Link' });
   b.onclick = async () => {
     const ok = await copyText(linkTo(id));
     b.textContent = ok ? '✓ Copied' : linkTo(id);
     b.classList.toggle('done', ok);
-    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = '🔗 Link'; b.classList.remove('done'); }, 1800);
+    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Link'; b.classList.remove('done'); }, 1800);
   };
   return b;
 }
+
+// The Android app: a quiet pill with the phone icon (once the icons are there).
+const apkBtn = href => $('a', { class: 'btn apk', href, 'data-ic': 'phone', 'aria-label': 'Android app' }, [$('span', { text: 'Android app' })]);
 
 function card(r) {
   const site = r.homepage || (r.has_pages ? `https://${USER}.github.io/${r.name}/` : null);
   const btns = $('div', { class: 'btns' }, [
     site && $('a', { class: 'btn main', href: site, text: 'Open in browser' }),
-    $('a', { class: 'btn code', href: r.html_url, text: 'Code' })
+    $('a', { class: 'btn code', href: r.html_url, text: 'Code' }),
+    linkBtn(slug(r.name), NAMES[r.name] || r.name)
   ]);
   findApk(r.name).then(url => {
-    if (url) btns.insertBefore($('a', { class: 'btn apk', href: url, text: '📱 Android app' }), btns.querySelector('.code'));
+    if (url) btns.insertBefore(apkBtn(url), btns.querySelector('.code'));
   });
   let faces = null;
   if (FACES[r.name]) {
@@ -322,14 +391,13 @@ function card(r) {
   if (GAMES[r.name]) {
     const g = GAMES[r.name];
     const row = $('div', { class: 'row' }, [
-      $('a', { class: 'all', href: picUrl(r.name, g.hub), text: '🎮 All games' }),
+      $('a', { class: 'all', href: picUrl(r.name, g.hub), text: 'All games' }),
       ...g.list.map(([icon, title, page]) => $('a', { href: picUrl(r.name, `games/${page}.html`), text: `${icon} ${title}` }))
     ]);
     games = $('div', { class: 'games' }, [$('b', { text: 'Mini games, in your browser' }), row]);
   }
   const id = slug(r.name);
   return $('article', { class: 'card' + (clip || faces ? '' : ' plain'), id }, [
-    linkBtn(id, NAMES[r.name] || r.name),
     clip,
     faces,
     $('h2', {}, [$('a', { href: site || r.html_url, text: NAMES[r.name] || r.name })]),
@@ -354,17 +422,16 @@ function appCard(r, a) {
   const go = open || a.watch || a.see || a.apk;
   const id = slug(a.name);
   return $('article', { class: 'card app' + (a.wide ? ' wide' : '') + (a.tall ? ' tall' : ''), id, 'data-app': a.tag || id }, [
-    linkBtn(id, a.name),
     $('a', { class: 'pic', href: go }, [a.clip ? clipOf(a) : $('img', { src: a.pic, alt: a.name, loading: 'lazy', decoding: 'async' })]),
     $('div', { class: 'meta', text: a.meta || 'Part of ' + (NAMES[r.name] || r.name) }),
     $('h2', {}, [a.icon && $('img', { class: 'appicon', src: a.icon, alt: '', width: 44, height: 44, decoding: 'async' }), $('a', { href: go, text: a.name })]),
     $('p', { text: a.about }),
     $('div', { class: 'btns' }, [
       open && $('a', { class: 'btn main', href: open, text: 'Play in browser' }),
-      !open && a.watch && $('a', { class: 'btn main', href: a.watch, text: '▶ Watch' }),
+      !open && a.watch && $('a', { class: 'btn main', href: a.watch, text: 'Watch' }),
       !open && !a.watch && a.see && $('a', { class: 'btn main', href: a.see, text: 'See it big' }),
-      a.apk && $('a', { class: 'btn apk', href: a.apk, text: '📱 Android app' }),
-      $('a', { class: 'btn code', href: r.html_url, text: 'Code' })
+      a.apk && apkBtn(a.apk),
+      linkBtn(id, a.name)
     ])
   ]);
 }
@@ -381,19 +448,69 @@ function appCard(r, a) {
   repos = repos.filter(r => !r.fork && !r.archived && r.name.toLowerCase() !== SELF);
   for (const r of repos) {
     list.append(card(r));
-    for (const a of APPS[r.name] || []) list.append(appCard(r, a));
+    for (const a of APPS[r.name] || []) document.getElementById(a.in === 'watch' ? 'watchList' : 'gameList').append(appCard(r, a));
   }
+  await fromPointella();
   // The cards come after the page loaded, so the browser's own jump to
   // #id found nothing: jump now, and whenever the # changes.
   showHash();
   addEventListener('hashchange', showHash);
 })();
 
+// Pointella's own lists, read live from its site (same address, so no copy here
+// to go stale): the resources and the newest news from its home.js, and the dot
+// icons from its icon list. When it can't be read, those two sections stay away
+// and the tabs keep their words.
+async function fromPointella() {
+  const get = FAKE?.pointella || (path => import(PT + path));
+  const late = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000))]);
+  await Promise.all([late(get('home.js')).then(fill), late(get('games/lms/icons.js')).then(m => { icons = m; dress(); })].map(p => p.catch(() => {})));
+  dress();
+}
+let icons = null;
+function dress() {
+  if (!icons) return;
+  for (const el of document.querySelectorAll('[data-ic]')) {
+    if (el.matches('.tab') && !el.getAttribute('aria-label')) el.setAttribute('aria-label', el.textContent.trim());
+    try { icons.dotIcon(el, el.dataset.ic); } catch {} // an icon this build doesn't know
+    if (el.matches('.ti')) { el.setAttribute('aria-hidden', 'true'); el.removeAttribute('aria-label'); }
+  }
+}
+function tile({ page, pic, title, about, date }) {
+  const img = pic && $('img', { src: PT + pic, alt: '', loading: 'lazy', decoding: 'async' });
+  const time = date && $('time', { datetime: date, text: new Date(date + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) });
+  return $(page ? 'a' : 'div', { class: 'tile', ...(date ? {} : { id: slug(title) }), ...(page ? { href: PT + page } : {}) }, [img, $('span', { class: 'txt' }, [time, $('b', { text: title }), about && $('span', { class: 'about', text: about })])]);
+}
+function fill({ FEATURED = [], NEWS = [], NEWS_SHOWN = 7 }) {
+  const put = (id, tiles) => {
+    if (!tiles.length) return;
+    document.getElementById(id === 'news' ? 'newsList' : 'resourceList').append(...tiles);
+    document.getElementById(id).hidden = false;
+    document.querySelector(`.tab[href="#${id}"]`).hidden = false;
+  };
+  const res = FEATURED.filter(f => f.section === 'resources');
+  const base = f => (f || '').split('?')[0];
+  put('resources', res.map(f => tile({ page: f.file, pic: f.card, title: f.title, about: f.about })));
+  put('news', NEWS.slice(0, NEWS_SHOWN).map(n => tile({ page: n.page, date: n.date, title: n.title || n.text, about: n.title && n.text,
+    pic: n.pic || FEATURED.find(f => f.file && base(f.file) === base(n.page))?.card })));
+}
+
+// The tab of the section in view is lit.
+const inView = new Map();
+const tabs = [...document.querySelectorAll('.tab')];
+const watcher = new IntersectionObserver(es => {
+  for (const e of es) inView.set(e.target.id, e.isIntersecting);
+  const best = tabs.find(t => !t.hidden && inView.get(t.hash.slice(1)));
+  if (best) for (const t of tabs) t.classList.toggle('on', t === best);
+}, { root: document, rootMargin: '-80px 0px -60% 0px' });
+for (const t of tabs) watcher.observe(document.getElementById(t.hash.slice(1)));
+
 function showHash() {
   const id = decodeURIComponent(location.hash.slice(1));
   const c = id && document.getElementById(id);
-  if (!c || !c.classList.contains('card')) return;
+  if (!c || !c.matches('.card, .tile, section')) return;
   c.scrollIntoView({ block: 'start' });
+  if (c.matches('section')) return;
   c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
 }
 
