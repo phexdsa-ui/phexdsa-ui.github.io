@@ -84,7 +84,9 @@
   .tiles { display:grid; gap:10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 760px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap:14px; } }
   .tile { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); text-decoration:none; }
-  a.tile:hover, a.tile:focus-visible { border-color:var(--accent); box-shadow:var(--glow); outline:none; }
+  .tile > .open { flex:1; color:inherit; text-decoration:none; }
+  .tile > .tour { margin:0 11px 11px; justify-content:center; }
+  a.tile:hover, a.tile:focus-visible, .tile:has(> .open:hover), .tile:has(> .open:focus-visible) { border-color:var(--accent); box-shadow:var(--glow); outline:none; }
   .tile { scroll-margin-top: 20px; }
   .tile img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#000; }
   .tile .txt { display:flex; flex-direction:column; gap:3px; padding:9px 11px 11px; }
@@ -139,7 +141,7 @@
   .meta { font: 400 .7rem/1.2 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color:var(--accent-soft); margin:0 0 6px; }
   /* One filled pill per card (the way in); the app is a quiet pill, the code a plain link. */
   .btns { margin-top:auto; padding-top:4px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .btn { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; text-decoration:none;
+  .btn { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 18px; border-radius:999px; text-decoration:none;
     font: 500 .95rem/1 var(--font-text); border:1.5px solid var(--rim); color:var(--text); background:transparent; }
   .btn:hover, .btn:focus-visible { border-color:var(--accent); }
   .btn.main { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; box-shadow: var(--glow); }
@@ -476,10 +478,15 @@ function dress() {
     if (el.matches('.ti')) { el.setAttribute('aria-hidden', 'true'); el.removeAttribute('aria-label'); }
   }
 }
-function tile({ page, pic, title, about, date }) {
+// With a tour (Characters, Ships), its Play all is a button under the words, beside the link, never in it.
+function tile({ page, pic, title, about, date, tour }) {
   const img = pic && $('img', { src: PT + pic, alt: '', loading: 'lazy', decoding: 'async' });
   const time = date && $('time', { datetime: date, text: new Date(date + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) });
-  return $(page ? 'a' : 'div', { class: 'tile', ...(date ? {} : { id: slug(title) }), ...(page ? { href: PT + page } : {}) }, [img, $('span', { class: 'txt' }, [time, $('b', { text: title }), about && $('span', { class: 'about', text: about })])]);
+  const inside = [img, $('span', { class: 'txt' }, [time, $('b', { text: title }), about && $('span', { class: 'about', text: about })])];
+  const id = date ? {} : { id: slug(title) }, link = page ? { href: PT + page } : {};
+  if (!tour) return $(page ? 'a' : 'div', { class: 'tile', ...id, ...link }, inside);
+  return $('div', { class: 'tile', ...id }, [$('a', { class: 'open', ...link }, inside),
+    $('a', { class: 'btn tour', href: PT + tour, 'data-ic': 'tour', 'aria-label': `Play all: ${title}` }, [$('span', { text: 'Play all' })])]);
 }
 function fill({ FEATURED = [], NEWS = [], NEWS_SHOWN = 7 }) {
   const put = (id, tiles) => {
@@ -490,7 +497,7 @@ function fill({ FEATURED = [], NEWS = [], NEWS_SHOWN = 7 }) {
   };
   const res = FEATURED.filter(f => f.section === 'resources');
   const base = f => (f || '').split('?')[0];
-  put('resources', res.map(f => tile({ page: f.file, pic: f.card, title: f.title, about: f.about })));
+  put('resources', res.map(f => tile({ page: f.file, pic: f.card, title: f.title, about: f.about, tour: f.tour })));
   put('news', NEWS.slice(0, NEWS_SHOWN).map(n => tile({ page: n.page, date: n.date, title: n.title || n.text, about: n.title && n.text,
     pic: n.pic || FEATURED.find(f => f.file && base(f.file) === base(n.page))?.card })));
 }
