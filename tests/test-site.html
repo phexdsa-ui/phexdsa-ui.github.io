@@ -53,7 +53,7 @@ window.__siteFake.pointella = async path => path === 'home.js' ? {
   NEWS_SHOWN: 3,
   FEATURED: [
     { section: 'games', file: 'games/dice.html', title: 'Dice', card: 'thumbs/dice.jpg' },
-    { section: 'resources', file: 'games/ships.html', title: 'Ships', about: 'Three fleets.', card: 'thumbs/fleets.jpg' },
+    { section: 'resources', file: 'games/ships.html', title: 'Ships', about: 'Three fleets.', card: 'thumbs/fleets.jpg', tour: 'games/ships.html?tour=1' },
     { section: 'resources', file: 'games/characters.html', title: 'Characters in dots', about: 'A heroine and a hero.', card: 'thumbs/characters.jpg' }
   ],
   NEWS: [
@@ -88,8 +88,11 @@ async function load(hash = '', width = 420) {
     await until(() => !d.getElementById('news').hidden);
     check('sections in order: Projects, Games, Resources, News, Watch', [...d.querySelectorAll('main section')].map(x => x.id).join() === 'projects,games,resources,news,watch');
     const res = [...d.querySelectorAll('#resourceList .tile')], news = [...d.querySelectorAll('#newsList .tile')];
-    check('Resources: only Pointella\'s resources, each opens its page there', res.map(t => t.getAttribute('href')).join()
+    check('Resources: only Pointella\'s resources, each opens its page there', res.map(t => (t.querySelector('a.open') ?? t).getAttribute('href')).join()
       === 'https://phexdsa-ui.github.io/pointella/games/ships.html,https://phexdsa-ui.github.io/pointella/games/characters.html');
+    const tours = [...d.querySelectorAll('#resourceList .tour')];
+    check('... one with a tour has a Play all button to it, beside its link and not in it', tours.length === 1 && res[0].contains(tours[0]) && !tours[0].parentElement.closest('a')
+      && tours[0].href === 'https://phexdsa-ui.github.io/pointella/games/ships.html?tour=1' && tours[0].textContent === 'Play all');
     check('... the old link #characters-in-dots still has a place to go', !!d.getElementById('characters-in-dots'));
     check('News: the newest ones only, newest first', news.map(t => t.querySelector('b').textContent).join() === 'Tidier,Only a line,Third');
     check('... a news takes the picture of the page it is about', news[0].querySelector('img')?.src === 'https://phexdsa-ui.github.io/pointella/thumbs/fleets.jpg');
@@ -261,11 +264,11 @@ async function load(hash = '', width = 420) {
       f = await load('', w); d = f.contentDocument; W = f.contentWindow;
       await until(() => !d.getElementById('news').hidden);
       await d.fonts.ready; await sleep(200);
-      const all = [...d.querySelectorAll('.tab, .btn, .games .row a, .tile')].filter(e => e.getClientRects().length).map(e => [e, e.getBoundingClientRect()]);
+      const all = [...d.querySelectorAll('.tab, .btn, .games .row a, a.tile, .tile > .open')].filter(e => e.getClientRects().length).map(e => [e, e.getBoundingClientRect()]);
       const bad = [];
       all.forEach(([a, x], i) => {
         if (x.left < 0 || x.right > w + 1) bad.push('off: ' + a.textContent.trim());
-        if (!a.matches('.tile') && a.scrollWidth > a.clientWidth + 1) bad.push('cut: ' + a.textContent.trim());
+        if (!a.matches('.tile, .open') && a.scrollWidth > a.clientWidth + 1) bad.push('cut: ' + a.textContent.trim());
         for (const [b, y] of all.slice(i + 1)) if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) bad.push(a.textContent.trim() + ' on ' + b.textContent.trim());
       });
       for (const c of d.querySelectorAll('.card')) { const pic = c.querySelector('.pic, .clip')?.getBoundingClientRect(), b = c.querySelector('.btns').getBoundingClientRect();
