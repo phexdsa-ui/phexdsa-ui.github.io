@@ -55,7 +55,7 @@ async function load(hash = '') {
   document.body.append(f);
   await new Promise(r => f.onload = r);
   const d = f.contentDocument;
-  await until(() => d.querySelectorAll('#list .card').length >= 7);
+  await until(() => d.querySelectorAll('#list .card').length >= 8);
   return f;
 }
 
@@ -64,8 +64,8 @@ async function load(hash = '') {
     let f = await load();
     let d = f.contentDocument, W = f.contentWindow;
     const cards = [...d.querySelectorAll('#list .card')];
-    check('cards: Pointella, what comes next, Last Man Standing, Pointella Dice, Pointella Tower, Characters in dots, other repo (site repo left out)',
-      cards.map(c => c.id).join() === 'pointella,last-man-standing-what-comes-next,last-man-standing,pointella-dice,pointella-tower,characters-in-dots,other-thing',
+    check('cards: Pointella, the new ships and heroes, what comes next, Last Man Standing, Pointella Dice, Pointella Tower, Characters in dots, other repo (site repo left out)',
+      cards.map(c => c.id).join() === 'pointella,last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next,last-man-standing,pointella-dice,pointella-tower,characters-in-dots,other-thing',
       cards.map(c => c.id).join());
 
     // What comes next: Phex's clip of the plans, hosted on the Pointella site
@@ -166,6 +166,14 @@ async function load(hash = '') {
     );
     const nxR = d.getElementById('last-man-standing-what-comes-next').getBoundingClientRect();
     check('wide: the plans card takes the whole row, like the project card', Math.abs(nxR.width - pR.width) < 2, `${nxR.width} vs ${pR.width}`);
+    const np = d.getElementById('last-man-standing-the-new-ships-and-heroes'), npImg = np.querySelector('.pic img');
+    await until(() => npImg.complete && npImg.naturalWidth > 0, 8000);
+    const npR = np.getBoundingClientRect(), niR = npImg.getBoundingClientRect();
+    check('wide: the new assets picture card takes the whole row, first after the project card', Math.abs(npR.width - pR.width) < 2 && cards[1] === np, `${npR.width} vs ${pR.width}`);
+    check('... its picture is whole (4:5 file, contained) and no taller than 720 px', npImg.naturalWidth * 5 === npImg.naturalHeight * 4 && cs(npImg).objectFit === 'contain' && niR.height <= 721 && niR.height > 600, `${niR.width} x ${niR.height}`);
+    check('... its button is See it big and opens the full-size picture', [...np.querySelectorAll('.btn.main')].map(b => b.textContent + ' ' + b.getAttribute('href')).join() === 'See it big img/lms-new-assets.jpg'
+      && np.querySelector('.pic').getAttribute('href') === 'img/lms-new-assets.jpg');
+    check('... and the full-size picture is there', await fetch(new URL('img/lms-new-assets.jpg', f.contentWindow.location.href), { method: 'HEAD' }).then(r => r.ok).catch(() => false));
     check('wide: every game chip shows', chips.every(a => a.getClientRects().length));
     f.style.width = '';
     await sleep(150);
@@ -212,7 +220,7 @@ async function load(hash = '') {
       await until(() => p.classList.contains('hit') && Math.abs(p.getBoundingClientRect().top) < 60));
     W.location.hash = '#nothing-here';
     await sleep(100);
-    check('an unknown # does not break the page', d.querySelectorAll('#list .card').length === 7);
+    check('an unknown # does not break the page', d.querySelectorAll('#list .card').length === 8);
   } catch (e) {
     check('no error: ' + (e && e.stack || e), false);
   }
