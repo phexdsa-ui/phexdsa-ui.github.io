@@ -19,6 +19,7 @@ These are **not** covered by the MIT licence. All rights reserved by Phex:
 | The big side faces | `img/face-side.webp` |
 | The ring menu clip and its poster | `img/pointella-menu.mp4`, `img/pointella-menu.webm`, `img/pointella-menu.jpg` |
 | The mechanic's turntable clip and its poster | `img/mechanic-turntable.mp4`, `img/mechanic.jpg` |
+| The promo picture of Last Man Standing's new ships and heroes | `img/lms-new-assets.jpg`, `img/lms-new-assets-card.jpg` |
 | The Pointella thumbnails and demo video the page shows (loaded from the Pointella site) | `thumbs/` and `media/demo/` in [pointella](https://github.com/phexdsa-ui/pointella) |
 | Any other images, clips and artwork of this site | `img/` and wherever this site shows them |
 
