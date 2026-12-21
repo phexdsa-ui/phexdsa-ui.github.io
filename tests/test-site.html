@@ -86,6 +86,12 @@ async function load(hash = '') {
     const chImg = ch.querySelector('a.pic img');
     check('... its picture loads', !!chImg && await until(() => chImg.complete && chImg.naturalWidth > 0));
 
+    // The Pointella card's clips: the demo, the menu, and the mechanic turning (characters)
+    const vids = [...d.querySelectorAll('#pointella .clip video')];
+    check('Pointella card: three clips, the third the characters turntable',
+      vids.length === 3 && vids[2].getAttribute('aria-label') === 'pointella characters' && vids[2].querySelector('source').getAttribute('src') === 'img/mechanic-turntable.mp4');
+    { const i = new Image(); i.src = vids[2].poster; check('... its poster loads', await i.decode().then(() => i.naturalWidth > 0, () => false)); }
+
     // The Last Man Standing card
     const lm = d.getElementById('last-man-standing');
     check('Last Man Standing card: named so', lm && lm.querySelector('h2').textContent === 'Last Man Standing');
