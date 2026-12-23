@@ -82,7 +82,7 @@ async function load(hash = '', width = 420) {
     const ids = sel => [...d.querySelectorAll(sel + ' .card')].map(c => c.id).join();
     check('Projects: Pointella, then the other repo (site repo left out)', ids('#projects') === 'pointella,other-thing');
     check('Games: Last Man Standing, Pointella Dice, Pointella Tower', ids('#games') === 'last-man-standing,pointella-dice,pointella-tower');
-    check('Watch: the new ships and heroes, what comes next', ids('#watch') === 'last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next');
+    check('Watch: the battle film, the new ships and heroes, what comes next', ids('#watch') === 'all-ships-one-battle,last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next');
 
     // Resources and news, read live from Pointella
     await until(() => !d.getElementById('news').hidden);
@@ -121,6 +121,11 @@ async function load(hash = '', width = 420) {
     const nxWatch = nx.querySelector('a.btn.main');
     check('... its one filled button is Watch, the clip itself', !!nxWatch && /Watch/.test(nxWatch.textContent) && nxWatch.href === nxVid.querySelector('source').src);
     check('... no Android app button (it is not an app)', !nx.querySelector('a.btn.apk'));
+
+    // The battle film: a light loop in the card, the whole film behind Watch
+    const film = d.getElementById('all-ships-one-battle');
+    check('the battle film: its card plays the light loop, Watch opens the whole film', film.querySelector('video source').src.endsWith('/pointella/media/demo/all-ships-one-battle-loop.mp4')
+      && film.querySelector('a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/media/demo/all-ships-one-battle.mp4');
 
     // The Pointella card's clips: the demo, the menu, and the mechanic turning (characters)
     const vids = [...d.querySelectorAll('#pointella .clip video')];
@@ -257,7 +262,7 @@ async function load(hash = '', width = 420) {
       await until(() => p.classList.contains('hit') && p.getBoundingClientRect().top > 30 && p.getBoundingClientRect().top < 90));
     W.location.hash = '#nothing-here';
     await sleep(100);
-    check('an unknown # does not break the page', d.querySelectorAll('.card').length === 7);
+    check('an unknown # does not break the page', d.querySelectorAll('.card').length === 8);
 
     // Phex 2026-12-21: "overlaps like those are a nogo". Nothing tappable lies on another, nothing is cut off or sticks out.
     for (const w of [320, 360, 420, 740, 1000, 1280]) {
@@ -282,7 +287,7 @@ async function load(hash = '', width = 420) {
     f = await load(); d = f.contentDocument;
     await sleep(300);
     check('Pointella not answering: no empty Resources or News, their tabs stay away, the cards are there', ['resources', 'news'].every(x => d.getElementById(x).hidden && d.querySelector(`.tab[href="#${x}"]`).hidden)
-      && d.querySelectorAll('.card').length === 7);
+      && d.querySelectorAll('.card').length === 8);
   } catch (e) {
     check('no error: ' + (e && e.stack || e), false);
   }
