@@ -52,7 +52,10 @@ const drawn = [];
 window.__siteFake.pointella = async path => path === 'home.js' ? {
   NEWS_SHOWN: 3,
   FEATURED: [
-    { section: 'games', file: 'games/dice.html', title: 'Dice', card: 'thumbs/dice.jpg' },
+    { section: 'games', file: 'games/lms.html', title: 'Last Man Standing', about: 'x', card: 'thumbs/lms.jpg' },
+    { section: 'games', file: 'games/dice.html?game=s1', title: 'Pointella Dice', about: 'x', card: 'thumbs/dice.jpg' },
+    { section: 'games', file: 'games/index.html', title: 'Mini games', about: 'Catch, Memory and more.', card: 'thumbs/games.jpg' },
+    { section: 'games', file: 'games/race.html', title: 'Gate Racer', about: 'Six ships, three laps.', card: 'thumbs/race.jpg' },
     { section: 'resources', file: 'games/ships.html', title: 'Ships', about: 'Three fleets.', card: 'thumbs/fleets.jpg', tour: 'games/ships.html?tour=1' },
     { section: 'resources', file: 'games/characters.html', title: 'Characters in dots', about: 'A heroine and a hero.', card: 'thumbs/characters.jpg' }
   ],
@@ -78,10 +81,16 @@ async function load(hash = '', width = 420) {
   try {
     let f = await load();
     let d = f.contentDocument, W = f.contentWindow;
+    await until(() => !d.getElementById('news').hidden);
     const cards = [...d.querySelectorAll('.card')];
     const ids = sel => [...d.querySelectorAll(sel + ' .card')].map(c => c.id).join();
     check('Projects: Pointella, then the other repo (site repo left out)', ids('#projects') === 'pointella,other-thing');
-    check('Games: Last Man Standing, Pointella Dice, Pointella Tower', ids('#games') === 'last-man-standing,pointella-dice,pointella-tower');
+    check('Games: the three with an app once each, then the others from Pointella\'s list', ids('#games') === 'last-man-standing,pointella-dice,pointella-tower,mini-games,gate-racer');
+    const race = d.getElementById('gate-racer');
+    check('... Gate Racer: its button and its picture open the game, its picture and words come from Pointella, no Android app', !!race
+      && race.querySelector('a.btn.main').textContent === 'Play in browser' && race.querySelector('a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/games/race.html'
+      && race.querySelector('a.pic').href === race.querySelector('a.btn.main').href && race.querySelector('.pic img').src === 'https://phexdsa-ui.github.io/pointella/thumbs/race.jpg'
+      && race.querySelector('p').textContent === 'Six ships, three laps.' && !race.querySelector('.apk'));
     check('Watch: the battle film, the new ships and heroes, what comes next', ids('#watch') === 'all-ships-one-battle,last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next');
 
     // Resources and news, read live from Pointella
@@ -255,6 +264,9 @@ async function load(hash = '', width = 420) {
     const top = await until(() => { const y = t2.getBoundingClientRect().top; return y >= 30 && y < 90 ? String(y) : null; });
     check('opening ...#pointella-tower brings the Tower card up under the tabs', top !== null);
     check('... and makes it glow', t2.classList.contains('hit'));
+    f = await load('#gate-racer');
+    d = f.contentDocument; W = f.contentWindow;
+    check('opening ...#gate-racer finds that card too, though it comes later', await until(() => d.getElementById('gate-racer')?.classList.contains('hit')));
     // Changing the # later jumps again
     W.location.hash = '#pointella';
     const p = d.getElementById('pointella');
@@ -262,7 +274,7 @@ async function load(hash = '', width = 420) {
       await until(() => p.classList.contains('hit') && p.getBoundingClientRect().top > 30 && p.getBoundingClientRect().top < 90));
     W.location.hash = '#nothing-here';
     await sleep(100);
-    check('an unknown # does not break the page', d.querySelectorAll('.card').length === 8);
+    check('an unknown # does not break the page', d.querySelectorAll('.card').length === 10);
 
     // Phex 2026-12-21: "overlaps like those are a nogo". Nothing tappable lies on another, nothing is cut off or sticks out.
     for (const w of [320, 360, 420, 740, 1000, 1280]) {
