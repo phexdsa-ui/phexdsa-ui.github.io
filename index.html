@@ -465,9 +465,9 @@ function appCard(r, a) {
 })();
 
 // Pointella's own lists, read live from its site (same address, so no copy here
-// to go stale): the resources and the newest news from its home.js, and the dot
-// icons from its icon list. When it can't be read, those two sections stay away
-// and the tabs keep their words.
+// to go stale): the games that have no app, the resources and the newest news from
+// its home.js, and the dot icons from its icon list. When it can't be read, Games
+// keeps the cards from APPS, the other two sections stay away and the tabs keep their words.
 async function fromPointella() {
   const get = FAKE?.pointella || (path => import(PT + path));
   const late = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000))]);
@@ -500,6 +500,10 @@ function fill({ FEATURED = [], NEWS = [], NEWS_SHOWN = 7 }) {
     document.getElementById(id).hidden = false;
     document.querySelector(`.tab[href="#${id}"]`).hidden = false;
   };
+  // Games without a card of their own in APPS (the mini-games), in Pointella's order.
+  const own = new Set(APPS.pointella.map(a => a.open));
+  document.getElementById('gameList').append(...FEATURED.filter(f => f.section === 'games' && f.file && !own.has(f.file))
+    .map(f => appCard({ name: 'pointella' }, { name: f.title, pic: PT + f.card, open: f.file, about: f.about })));
   const res = FEATURED.filter(f => f.section === 'resources');
   const base = f => (f || '').split('?')[0];
   put('resources', res.map(f => tile({ page: f.file, pic: f.card, title: f.title, about: f.about, tour: f.tour })));
