@@ -110,7 +110,7 @@
   .btn.open2 { background:var(--n6); border-color:transparent; }
   .btn.open2:hover, .btn.open2:focus-visible { border-color:var(--accent); }
   .soon { display:inline-flex; align-items:center; min-height:44px; color:var(--dim); font-size:.82rem !important; white-space:nowrap; }
-  @media (max-width: 759px) { #toolList .tile:first-child { grid-column:1 / -1; } #toolList .tile:first-child img { aspect-ratio:2/1; } }
+  @media (max-width: 759px) { :is(#toolList, #miniList) .tile:first-child { grid-column:1 / -1; } :is(#toolList, #miniList) .tile:first-child img { aspect-ratio:2/1; } }
   .apps { display:grid; gap:8px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .approw { display:flex; align-items:center; gap:10px; min-width:0; padding:7px 8px 7px 7px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
   .approw img { width:46px; height:46px; border-radius:50%; object-fit:cover; flex:none; }
@@ -153,9 +153,11 @@
   .card.hero h2 { margin:2px 0 12px; }
   .card.hero p { font-size:1.05rem; color:var(--text); }
   @media (min-width: 760px) { .card.hero { display:grid; grid-template-columns: 1fr 54%; grid-template-rows: 1fr auto auto auto auto 1fr; column-gap:24px; padding:20px; }
-    .card.hero > * { grid-column:1; } .card.hero h2 { grid-row:2; align-self:end; } .card.hero > p { grid-row:3; } .card.hero .btns { grid-row:4; margin-top:0; } .card.hero .approw { grid-row:5; align-self:start; }
+    .card.hero > * { grid-column:1; } .card.hero h2 { grid-row:2; align-self:end; } .card.hero > p { grid-row:3; } .card.hero .btns { grid-row:4; margin-top:0; } .card.hero .get { grid-row:5; align-self:start; }
     .card.hero .pic { grid-column:2; grid-row:1 / 7; align-self:center; margin:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; } }
-  .card.hero .approw { margin-top:12px; background:var(--n8); }
+  .card.hero .get { display:grid; gap:8px; margin-top:12px; min-width:0; }
+  .card.hero .approw { background:var(--n8); }
+  .card.hero .get p { margin:0; padding:0 8px; font-size:.82rem; line-height:1.35; color:var(--dim); }
   .card.hero .pic video { aspect-ratio:16/9; }
   .games { margin:0 0 12px; }
   .games b { display:block; font: 400 .72rem/1.2 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color:var(--accent-soft); margin-bottom:8px; }
@@ -214,11 +216,14 @@
   <main>
     <section id="start">
       <div id="hero"></div>
+      <h3>Its mini games</h3>
+      <p>Part of Last Man Standing. Play one on its own in the browser, or take its Android app.</p>
+      <div class="tiles" id="miniList"></div>
       <h3>The tools</h3>
       <p>What we make the game with. Open one in the browser, or take its Android app.</p>
       <div class="tiles" id="toolList"></div>
       <h3>More Android apps</h3>
-      <p>Android 8 or newer. Allow installing from your browser when the phone asks.</p>
+      <p>The floating face and the dice.</p>
       <div class="apps" id="appList"></div>
       <div class="row2">
         <a class="btn" href="https://phexdsa-ui.github.io/pointella/">All pages</a>
@@ -310,6 +315,14 @@ const LMS = {
   about: 'A fleet battle on a huge dot map: your mothership sends out its fleets, teams of 2 to 100 fight it out with bots or people online, and the last mothership standing wins. Or go chill and explore the galaxy.',
   app: { tag: 'lms', file: 'pointella-lms.apk' }
 };
+// Right under the game's app (Phex 2026-12-28: "Pointella Assets should be beneath LMS. its seriously important for testers").
+const ASSETS = { name: 'Pointella Assets', about: 'Important for testers: big files load once for all our apps', app: { tag: 'assets', file: 'pointella-assets.apk' } };
+// The game's own mini games, as cards above the tools (Phex 2026-12-28: "LMS internal Mini Games so they need to be above tools in cards").
+const MINIS = [
+  { name: 'Brawl', go: 'Play', open: 'games/brawl.html', pic: 'thumbs/brawl.jpg', about: 'A 3D fight with no buttons: tap and swipe, block, call your ships.', app: { tag: 'brawl', file: 'pointella-brawl.apk' } },
+  { name: 'Relic Dealer', go: 'Play', open: 'games/relic.html', pic: 'thumbs/relic-dealer.jpg', about: 'Ivan sells junk as ancient treasure. Push the price, watch their face.', app: { tag: 'relic-dealer', file: 'pointella-relic.apk' } },
+  { name: 'Gate Racer', go: 'Play', open: 'games/race.html', pic: 'thumbs/race.jpg', about: 'Six ships, three laps, through gates and rifts.', app: { tag: 'gate-racer', file: 'pointella-racer.apk' } }
+];
 // open: its page in pointella; pic: a picture there.
 const toolApp = tag => ({ tag, file: `pointella-${tag}.apk` });
 const TOOLS = [
@@ -327,11 +340,7 @@ const TOOLS = [
 const MORE_APPS = [
   { name: 'Pointella', to: '#pointella', pic: PT + 'thumbs/facetrack.jpg', about: 'The dot face, floating over your apps', app: { repo: 'pointella-floater', tag: 'app', file: 'pointella.apk' } },
   { name: 'Pointella Dice', to: '#pointella-dice', pic: 'img/pointella-dice.jpg', about: 'A 3D dice table', app: { tag: 'dice', file: 'pointella-dice.apk' } },
-  { name: 'Pointella Tower', to: '#pointella-tower', pic: 'img/pointella-tower.jpg', about: 'The dice tower', app: { tag: 'dice-tower', file: 'pointella-tower.apk' } },
-  { name: 'Brawl', to: '#brawl', pic: PT + 'thumbs/brawl.jpg', about: 'A 3D fighting game', app: { tag: 'brawl', file: 'pointella-brawl.apk' } },
-  { name: 'Gate Racer', to: '#gate-racer', pic: PT + 'thumbs/race.jpg', about: 'Six ships, three laps', app: { tag: 'gate-racer', file: 'pointella-racer.apk' } },
-  { name: 'Relic dealer', to: '#relic-dealer', pic: PT + 'thumbs/relic-dealer.jpg', about: 'Sell junk as ancient treasure', app: { tag: 'relic-dealer', file: 'pointella-relic.apk' } },
-  { name: 'Pointella Assets', pic: PT + 'thumbs/assets.jpg', about: 'Keeps the big files once for all our apps', app: { tag: 'assets', file: 'pointella-assets.apk' } }
+  { name: 'Pointella Tower', to: '#pointella-tower', pic: 'img/pointella-tower.jpg', about: 'The dice tower', app: { tag: 'dice-tower', file: 'pointella-tower.apk' } }
 ];
 
 // The cards under it, by repo: games with an app and a picture of their own, films and pictures.
@@ -537,15 +546,16 @@ function heroCard(a) {
     $('h2', {}, [$('a', { href: open }, [$('img', { class: 'logo', src: 'img/last-man-standing-logo.webp', alt: a.name, width: 1000, height: 338 })])]),
     $('p', { text: a.about }),
     $('div', { class: 'btns' }, [$('a', { class: 'btn main', href: open, text: 'Play in browser' }), linkBtn(id, a.name)]),
-    appRow({ name: 'Android app', about: 'The whole game on your phone', app: a.app }, a.name)
+    $('div', { class: 'get' }, [appRow({ name: 'Android app', about: 'The whole game on your phone', app: a.app }, a.name), appRow(ASSETS),
+      $('p', { text: 'Android 8 or newer. Allow installing from your browser when the phone asks.' })])
   ]);
 }
-// A tool: picture and words open it, under them Open and its app (or that it is coming).
+// A tool or a mini game: picture and words open it, under them Open and its app (or that it is coming).
 function toolTile(t) {
   return $('div', { class: 'tile tool', id: slug(t.name) }, [
     $('a', { class: 'open', href: PT + t.open }, [$('img', { src: PT + t.pic, alt: '', loading: 'lazy', decoding: 'async' }),
       $('span', { class: 'txt' }, [$('span', { class: 'nm' }, [appIcon(t.app, 38), $('b', { text: t.name })]), $('span', { class: 'about', text: t.about })])]),
-    $('div', { class: 'pair' }, [$('a', { class: 'btn open2', href: PT + t.open, text: 'Open', 'aria-label': 'Open ' + t.name }),
+    $('div', { class: 'pair' }, [$('a', { class: 'btn open2', href: PT + t.open, text: t.go || 'Open', 'aria-label': `${t.go || 'Open'} ${t.name}` }),
       appSpot(t.app, 'App', t.name, $('span', { class: 'soon', text: 'App coming' }))])
   ]);
 }
@@ -558,8 +568,9 @@ function appRow(a, name = a.name) {
 (async () => {
   const at = id => document.getElementById(id), list = at('list');
   at('hero').append(heroCard(LMS));
+  at('miniList').append(...MINIS.map(toolTile));
   at('toolList').append(...TOOLS.map(toolTile));
-  at('appList').append(...MORE_APPS.map(appRow));
+  at('appList').append(...MORE_APPS.map(a => appRow(a)));
   for (const a of APPS.pointella) at(a.in === 'watch' ? 'watchList' : 'gameList').append(appCard({ name: 'pointella' }, a));
   list.append(card(FACE));
   await Promise.all([fromPointella(), (async () => {
@@ -612,7 +623,7 @@ function fill({ FEATURED = [], NEWS = [], NEWS_SHOWN = 7 }) {
   const base = f => (f || '').split('?')[0];
   const appOf = f => { const a = f?.apks?.[0]; return a && { tag: a.release, file: a.asset, soon: true }; }; // soon: shown once GitHub has it
   // Games without a card of their own in APPS (the mini-games), in Pointella's order.
-  const tools = new Set(TOOLS.map(t => t.open)), own = new Set([LMS.open, ...tools, ...APPS.pointella.map(a => a.open)]);
+  const tools = new Set(TOOLS.map(t => t.open)), own = new Set([LMS.open, ...MINIS.map(m => m.open), ...tools, ...APPS.pointella.map(a => a.open)]);
   const games = FEATURED.filter(f => f.section === 'games' && f.file && !own.has(f.file));
   const known = new Map(MORE_APPS.map(a => [a.app.file, a.app]));
   document.getElementById('gameList').append(...games.map(f => appCard({ name: 'pointella' },
