@@ -1,12 +1,17 @@
 # phexdsa-ui.github.io
 
-Overview of Phex's public projects. The list is read live from the GitHub API, so new public repos show up on their own.
+Last Man Standing, its tools and apps, and Phex's other public projects. New public repos show up on their own (read live from the GitHub API).
 
-The page has five sections, each with a tab in the game's style: Projects, Games, Resources, News, Watch. Resources, news, the tab icons and the games that have no app of their own (Mini games, Relic dealer, Gate Racer, Brawl) are read live from Pointella's own site (`home.js`, `games/lms/icons.js`): a game or a news line added there shows here too. The games with an app are in `APPS` in `index.html`, and `home.js` never adds a second card for them. If Pointella's site can't be read, Games keeps those cards and the other two sections stay away.
+The page starts with Last Man Standing (Phex, 2026-12-28: "a clear start with LMS as first. All serious tools and APKs named, linked and download ready in the initial post. Other projects can follow in sections"). That first block is the game, then the tools it is made with, then every other Android app, each with its link and its download. After it come the sections, each with a tab in the game's style: Games, Projects, Resources, News, Watch.
+
+- **The first block's lists** are in `index.html`: `LMS`, `TOOLS`, `MORE_APPS`. *Which nine pages count as serious tools is a choice made while building.*
+- **No button leads nowhere.** An app's button shows only when GitHub has its file in its release. A tool without one says "App coming" and gets its button by itself once Pointella's `home.js` lists the app (`apks`) and the release is out. When GitHub doesn't answer, the apps known here keep their buttons; so once a tool's app is out, put it in `TOOLS` as `app` too.
+- **Read live from Pointella's own site** (`home.js`, `games/lms/icons.js`): resources, news, the tab icons, and the games without a card in `APPS`, with their apps. A game or a news line added there shows here too. If it can't be read, the first block and the cards from `APPS` stay, and Resources and News stay away.
+- **Projects** has the floating face, which lives in [pointella-floater](https://github.com/phexdsa-ui/pointella-floater), and any other public repo.
 
 Nothing may lie over anything else (Phex: "overlaps like those are a nogo"): the test measures every tab, button and card at six widths.
 
-Every card has its own address (`#pointella`, `#last-man-standing`, `#pointella-dice`, `#pointella-tower`, `#relic-dealer`, `#gate-racer`, `#brawl`, `#characters-in-dots`); its Link button, in the row under the text, copies it. Looks follow Pointella's brand (its `docs/brand.md`): night ground, the face's blue as the only glow, Fredoka and Bungee (OFL, in `fonts/`), one filled pill per card. Tests: open `tests/test-site.html` (it answers the GitHub API itself).
+Every card has its own address (`#last-man-standing`, `#battle-simulator`, `#ship-designer` and the other tools, `#pointella`, `#pointella-dice`, `#pointella-tower`, `#relic-dealer`, `#gate-racer`, `#brawl`, `#characters-in-dots`); its Link button, in the row under the text, copies it. Looks follow Pointella's brand (its `docs/brand.md`): night ground, the face's blue as the only glow, Fredoka and Bungee (OFL, in `fonts/`), one filled pill per card (a tool's Open is a quiet one, so the game's Play stands out). Tests: open `tests/test-site.html` (it answers the GitHub API itself).
 
 Concept and design by Phex, built with AI assistance.
 
