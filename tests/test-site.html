@@ -28,18 +28,26 @@ function tap(el) {
 }
 
 const U = 'https://github.com/phexdsa-ui/pointella/releases/download/';
+const FL = 'https://github.com/phexdsa-ui/pointella-floater/releases/download/app/pointella.apk';
 const rel = (tag, apk, created, extra = {}) => ({ tag_name: tag, created_at: created, prerelease: false, draft: false,
   assets: [{ name: apk, browser_download_url: U + tag + '/' + apk }], ...extra });
 window.__siteFake = async url => {
   if (url.includes('/users/phexdsa-ui/repos')) return [
     { name: 'pointella', description: '', html_url: 'https://github.com/phexdsa-ui/pointella', has_pages: true, homepage: '',
       language: 'JavaScript', pushed_at: new Date().toISOString(), fork: false, archived: false },
+    { name: 'pointella-floater', description: '', html_url: 'https://github.com/phexdsa-ui/pointella-floater', has_pages: true, fork: false, archived: false },
+    { name: 'pointella-assets', description: 'files', html_url: 'https://github.com/phexdsa-ui/pointella-assets', has_pages: true, fork: false, archived: false },
     { name: 'other-thing', description: 'Something else', html_url: 'https://github.com/phexdsa-ui/other-thing', has_pages: false,
       homepage: '', language: 'Python', pushed_at: null, fork: false, archived: false },
     { name: 'phexdsa-ui.github.io', html_url: '', fork: false, archived: false }
   ];
+  if (url.includes('/repos/phexdsa-ui/pointella-floater/releases')) return [
+    { tag_name: 'res', prerelease: false, draft: false, assets: [] }, { ...rel('app', 'pointella.apk', '2026-12-28T10:00:00Z'), assets: [{ name: 'pointella.apk', browser_download_url: FL }] }];
   if (url.includes('/repos/phexdsa-ui/pointella/releases')) return [
-    // Newest first: the app releases must never become Pointella's own APK.
+    rel('ship-designer', 'pointella-ship-designer.apk', '2026-12-29T10:00:00Z'), // a tool's new app
+    rel('galaxy-designer', 'pointella-galaxy-designer.apk', '2026-12-29T10:00:00Z', { prerelease: true }), // only a preview so far
+    rel('battle-sim', 'pointella-battle.apk', '2026-12-16T10:00:00Z'), rel('gate-racer', 'pointella-racer.apk', '2026-12-16T10:00:00Z'),
+    rel('assets', 'pointella-assets.apk', '2026-12-16T10:00:00Z'), rel('brawl', 'pointella-brawl.apk', '2026-12-16T10:00:00Z'), // (relic-dealer: gone, say)
     rel('lms', 'pointella-lms.apk', '2026-12-15T10:00:00Z'),
     rel('dice-tower', 'pointella-tower.apk', '2026-12-14T10:00:00Z'),
     rel('dice', 'pointella-dice.apk', '2026-12-13T10:00:00Z'),
@@ -55,7 +63,10 @@ window.__siteFake.pointella = async path => path === 'home.js' ? {
     { section: 'games', file: 'games/lms.html', title: 'Last Man Standing', about: 'x', card: 'thumbs/lms.jpg' },
     { section: 'games', file: 'games/dice.html?game=s1', title: 'Pointella Dice', about: 'x', card: 'thumbs/dice.jpg' },
     { section: 'games', file: 'games/index.html', title: 'Mini games', about: 'Catch, Memory and more.', card: 'thumbs/games.jpg' },
-    { section: 'games', file: 'games/race.html', title: 'Gate Racer', about: 'Six ships, three laps.', card: 'thumbs/race.jpg' },
+    { section: 'games', file: 'games/race.html', title: 'Gate Racer', about: 'Six ships, three laps.', card: 'thumbs/race.jpg', apks: [{ release: 'gate-racer', asset: 'pointella-racer.apk' }] },
+    { section: 'games', file: 'games/battle-sim.html', title: 'Battle simulator', about: 'x', card: 'thumbs/battle-sim.jpg', apks: [{ release: 'battle-sim', asset: 'pointella-battle.apk' }] },
+    { section: 'resources', file: 'games/ship-designer.html', title: 'Ship designer', about: 'x', card: 'x.jpg', apks: [{ release: 'ship-designer', asset: 'pointella-ship-designer.apk' }] },
+    { section: 'resources', file: 'games/galaxy-designer.html', title: 'Galaxy designer', about: 'x', card: 'x.jpg', apks: [{ release: 'galaxy-designer', asset: 'pointella-galaxy-designer.apk' }] },
     { section: 'resources', file: 'games/ships.html', title: 'Ships', about: 'Three fleets.', card: 'thumbs/fleets.jpg', tour: 'games/ships.html?tour=1' },
     { section: 'resources', file: 'games/characters.html', title: 'Characters in dots', about: 'A heroine and a hero.', card: 'thumbs/characters.jpg' }
   ],
@@ -73,7 +84,7 @@ async function load(hash = '', width = 420) {
   document.body.append(f);
   await new Promise(r => f.onload = r);
   const d = f.contentDocument;
-  await until(() => d.querySelectorAll('.card').length >= 7);
+  await until(() => d.querySelectorAll('.card').length >= 8);
   return f;
 }
 
@@ -84,20 +95,35 @@ async function load(hash = '', width = 420) {
     await until(() => !d.getElementById('news').hidden);
     const cards = [...d.querySelectorAll('.card')];
     const ids = sel => [...d.querySelectorAll(sel + ' .card')].map(c => c.id).join();
-    check('Projects: Pointella, then the other repo (site repo left out)', ids('#projects') === 'pointella,other-thing');
-    check('Games: the three with an app once each, then the others from Pointella\'s list', ids('#games') === 'last-man-standing,pointella-dice,pointella-tower,mini-games,gate-racer');
+    // The first block (Phex 2026-12-28: "a clear start with LMS as first. All serious tools and APKs named, linked and download ready")
+    check('the page starts with Last Man Standing: the first card, in the first section', d.querySelector('main section').id === 'start' && cards[0].id === 'last-man-standing' && ids('#start') === 'last-man-standing');
+    const tools = [...d.querySelectorAll('#toolList .tile')], tool = id => d.getElementById(id);
+    check('then the nine tools by name', tools.map(t => t.querySelector('b').textContent).join() === 'Battle simulator,Ship designer,Character designer,Galaxy designer,System designer,Interior designer,Scene editor,Face tool,Lip tool');
+    check('... each opens its page in Pointella, from its picture and its Open', tools.every(t => /^https:\/\/phexdsa-ui\.github\.io\/pointella\/games\/[a-z-]+\.html$/.test(t.querySelector('a.open').href) && t.querySelector('.open2').href === t.querySelector('a.open').href));
+    check('... Battle simulator has its app', tool('battle-simulator').querySelector('.apk')?.href === U + 'battle-sim/pointella-battle.apk');
+    check('... a tool whose app Pointella lists and GitHub has out gets its button by itself', await until(() => tool('ship-designer').querySelector('.apk')?.href === U + 'ship-designer/pointella-ship-designer.apk' && !tool('ship-designer').querySelector('.soon')));
+    check('... one listed but not out yet says App coming, with no button', !tool('galaxy-designer').querySelector('.apk') && tool('galaxy-designer').querySelector('.soon')?.textContent === 'App coming');
+    check('... and so does one that nobody listed', !tool('lip-tool').querySelector('.apk') && !!tool('lip-tool').querySelector('.soon'));
+    const rows = [...d.querySelectorAll('#appList .approw')], rowOf = file => rows.find(x => x.dataset.file === file);
+    check('then every other app by name', rows.map(x => x.querySelector('b').textContent).join() === 'Pointella,Pointella Dice,Pointella Tower,Brawl,Gate Racer,Relic dealer,Pointella Assets');
+    check('... each with its download; the floating face comes from its own project', rowOf('pointella.apk').querySelector('.apk')?.href === FL && rowOf('pointella-dice.apk').querySelector('.apk')?.href === U + 'dice/pointella-dice.apk' && rowOf('pointella-assets.apk').querySelector('.apk')?.href === U + 'assets/pointella-assets.apk');
+    check('... a file GitHub does not have loses its button', await until(() => !rowOf('pointella-relic.apk').querySelector('.apk')));
+    W.scrollTo(0, 0); tap(rowOf('pointella-racer.apk').querySelector('.who'));
+    check('... tap a name: its card further down comes up', await until(() => { const y = d.getElementById('gate-racer').getBoundingClientRect().top; return y > 30 && y < 90; }));
+    check('Projects: Pointella, then the other repo (this site, the game and the file store left out)', await until(() => ids('#projects') === 'pointella,other-thing'));
+    check('Games: the dice and the tower, then the others from Pointella\'s list, no tool and no second Last Man Standing', ids('#games') === 'pointella-dice,pointella-tower,mini-games,gate-racer');
     const race = d.getElementById('gate-racer');
-    check('... Gate Racer: its button and its picture open the game, its picture and words come from Pointella, no Android app', !!race
+    check('... Gate Racer: its button and its picture open the game, its picture and words come from Pointella, and so does its app', !!race
       && race.querySelector('a.btn.main').textContent === 'Play in browser' && race.querySelector('a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/games/race.html'
       && race.querySelector('a.pic').href === race.querySelector('a.btn.main').href && race.querySelector('.pic img').src === 'https://phexdsa-ui.github.io/pointella/thumbs/race.jpg'
-      && race.querySelector('p').textContent === 'Six ships, three laps.' && !race.querySelector('.apk'));
-    check('Watch: the battle film, the new ships and heroes, what comes next', ids('#watch') === 'all-ships-one-battle,last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next');
+      && race.querySelector('p').textContent === 'Six ships, three laps.' && race.querySelector('.apk')?.href === U + 'gate-racer/pointella-racer.apk');
+    check('Watch: the battle film, the game in a minute, the new ships and heroes, what comes next', ids('#watch') === 'all-ships-one-battle,last-man-standing-in-a-minute,last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next');
 
     // Resources and news, read live from Pointella
     await until(() => !d.getElementById('news').hidden);
-    check('sections in order: Projects, Games, Resources, News, Watch', [...d.querySelectorAll('main section')].map(x => x.id).join() === 'projects,games,resources,news,watch');
+    check('sections in order: Start, Games, Projects, Resources, News, Watch', [...d.querySelectorAll('main section')].map(x => x.id).join() === 'start,games,projects,resources,news,watch');
     const res = [...d.querySelectorAll('#resourceList .tile')], news = [...d.querySelectorAll('#newsList .tile')];
-    check('Resources: only Pointella\'s resources, each opens its page there', res.map(t => (t.querySelector('a.open') ?? t).getAttribute('href')).join()
+    check('Resources: only Pointella\'s resources that are no tool, each opens its page there', res.map(t => (t.querySelector('a.open') ?? t).getAttribute('href')).join()
       === 'https://phexdsa-ui.github.io/pointella/games/ships.html,https://phexdsa-ui.github.io/pointella/games/characters.html');
     const tours = [...d.querySelectorAll('#resourceList .tour')];
     check('... one with a tour has a Play all button to it, beside its link and not in it', tours.length === 1 && res[0].contains(tours[0]) && !tours[0].parentElement.closest('a')
@@ -109,8 +135,8 @@ async function load(hash = '', width = 420) {
 
     // The tabs
     const tabs = [...d.querySelectorAll('#nav .tab')];
-    check('five tabs, all shown, each with its word', tabs.map(t => t.textContent.trim()).join() === 'Projects,Games,Resources,News,Watch' && tabs.every(t => !t.hidden));
-    check('... each asks for its icon, and one missing icon breaks nothing', ['home', 'games', 'models', 'news', 'film', 'phone'].every(k => drawn.includes(k)));
+    check('six tabs, all shown, each with its word', tabs.map(t => t.textContent.trim()).join() === 'Start,Games,Projects,Resources,News,Watch' && tabs.every(t => !t.hidden));
+    check('... each asks for its icon, and one missing icon breaks nothing', ['home', 'games', 'face', 'models', 'news', 'film', 'phone'].every(k => drawn.includes(k)));
     for (const t of tabs) {
       tap(t);
       const sec = d.querySelector(t.hash);
@@ -139,12 +165,12 @@ async function load(hash = '', width = 420) {
     // The Pointella card's clips: the demo, the menu, and the mechanic turning (characters)
     const vids = [...d.querySelectorAll('#pointella .clip video')];
     check('Pointella card: three clips, the third the characters turntable',
-      vids.length === 3 && vids[2].getAttribute('aria-label') === 'pointella characters' && vids[2].querySelector('source').getAttribute('src') === 'img/mechanic-turntable.mp4');
+      vids.length === 3 && vids[2].getAttribute('aria-label') === 'Pointella characters' && vids[2].querySelector('source').getAttribute('src') === 'img/mechanic-turntable.mp4');
     { const i = new Image(); i.src = vids[2].poster; check('... its poster loads', await i.decode().then(() => i.naturalWidth > 0, () => false)); }
 
     // The Last Man Standing card
     const lm = d.getElementById('last-man-standing');
-    check('Last Man Standing card: named so', lm && lm.querySelector('h2').textContent === 'Last Man Standing');
+    check('Last Man Standing card: named so', lm && lm.querySelector('h2 img').alt === 'Last Man Standing');
     check('... says what it is (fleets, mothership, teams)',
       /fleet/i.test(lm.textContent) && /mothership/i.test(lm.textContent) && /team/i.test(lm.textContent));
     const lmApk = lm.querySelector('a.btn.apk');
@@ -154,8 +180,9 @@ async function load(hash = '', width = 420) {
       lmPlay && lmPlay.textContent === 'Play in browser' && lmPlay.href === 'https://phexdsa-ui.github.io/pointella/games/lms.html');
     const lmVid = lm.querySelector('a.pic video');
     check('... its card plays the game\'s clip, muted and looping', !!lmVid && lmVid.muted && lmVid.loop
-      && lmVid.querySelector('source').getAttribute('src') === 'img/last-man-standing.mp4');
-    check('... the clip is hosted here and its poster loads', (await fetch('../img/last-man-standing.mp4', { method: 'HEAD' })).ok
+      && lmVid.querySelector('source').getAttribute('src') === 'img/last-man-standing-3d.mp4');
+    check('... its logo loads', await until(() => lm.querySelector('.logo').naturalWidth > 0));
+    check('... the clip is hosted here and its poster loads', (await fetch('../img/last-man-standing-3d.mp4', { method: 'HEAD' })).ok
       && (await fetch(lmVid.poster, { method: 'HEAD' })).ok);
     check('... the picture opens the browser version too', lm.querySelector('a.pic').href === lmPlay.href);
 
@@ -166,7 +193,7 @@ async function load(hash = '', width = 420) {
       /tower/i.test(tw.textContent) && /D20/.test(tw.textContent) && /crit/i.test(tw.textContent) && /fumble/i.test(tw.textContent) && /D6/.test(tw.textContent));
     const twIcon = tw.querySelector('h2 img.appicon');
     check('... shows the Tower app\'s own icon next to its name, round', twIcon && /img\/pointella-tower-icon\.png$/.test(twIcon.src) && getComputedStyle(twIcon).borderRadius === '50%');
-    check('... the other app cards have no icon there (none of their own yet)', ['last-man-standing', 'pointella-dice', 'last-man-standing-what-comes-next'].every((id) => !d.getElementById(id).querySelector('h2 img')));
+    check('... the other app cards have no icon there (none of their own yet)', ['last-man-standing', 'pointella-dice', 'last-man-standing-what-comes-next'].every((id) => !d.getElementById(id).querySelector('h2 img.appicon')));
     const iconLoads = twIcon ? new Promise((ok) => { const im = new Image(); im.onload = () => ok(im.naturalWidth > 0); im.onerror = () => ok(false); im.src = twIcon.src; }) : Promise.resolve(false);
     const twApk = tw.querySelector('a.btn.apk');
     check('... APK button gets pointella-tower.apk from release dice-tower', twApk && twApk.href === U + 'dice-tower/pointella-tower.apk');
@@ -181,12 +208,13 @@ async function load(hash = '', width = 420) {
 
     // Pointella's own APK is not taken from an app release
     const pApk = await until(() => d.querySelector('#pointella a.btn.apk'));
-    check("Pointella's own APK stays pointella.apk (not the newer lms/tower/dice ones)", pApk && pApk.href === U + 'app/pointella.apk');
+    check("Pointella's own APK is the one from the floating face's project", pApk && pApk.href === FL);
 
     // Every card: a browser button where there is one, and a link button
     check('Pointella card: "Open in browser" goes to its site',
       d.querySelector('#pointella a.btn.main')?.textContent === 'Open in browser' &&
-      d.querySelector('#pointella a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/');
+      d.querySelector('#pointella a.btn.main').href === 'https://phexdsa-ui.github.io/pointella-floater/');
+    check('... and so do its faces and its mini games', [...d.querySelectorAll('#pointella .faces img, #pointella .games a')].every(e => (e.src || e.href).startsWith('https://phexdsa-ui.github.io/pointella-floater/')));
     check('Pointella Dice card: "Play in browser" opens Crosses & pips (?game=s1), never the last game played',
       d.querySelector('#pointella-dice a.btn.main')?.href === 'https://phexdsa-ui.github.io/pointella/games/dice.html?game=s1');
     check('... its picture opens the same', d.querySelector('#pointella-dice a.pic')?.href === d.querySelector('#pointella-dice a.btn.main').href);
@@ -209,11 +237,11 @@ async function load(hash = '', width = 420) {
     check('the faces keep cycling through colours (art keeps its own colours)', [...d.querySelectorAll('.side, .top-face img, .faces img')].every(i => cs(i).animationName === 'hue'));
     check('no "Formerly", language or "updated" lines', !/Formerly|updated (today|yesterday|\d)|JavaScript/.test(d.querySelector('main').innerText));
     const chips = [...d.querySelectorAll('#pointella .games .row a')];
-    check('on a phone the games row shows All games and four more', chips.length === 9 && chips.filter(a => a.getClientRects().length).length === 5);
+    check('on a phone the games row shows All games and four more', chips.length === 8 && chips.filter(a => a.getClientRects().length).length === 5);
     f.style.width = '1200px';
     await sleep(150);
-    const lmR = lm.getBoundingClientRect(), dcR = d.getElementById('pointella-dice').getBoundingClientRect(), pR = d.getElementById('pointella').getBoundingClientRect();
-    check('wide: the games sit side by side, the project card spans the row', Math.abs(lmR.top - dcR.top) < 2 && dcR.left > lmR.right && pR.width > lmR.width * 1.8,
+    const lmR = d.getElementById('pointella-tower').getBoundingClientRect(), dcR = d.getElementById('pointella-dice').getBoundingClientRect(), pR = d.getElementById('pointella').getBoundingClientRect();
+    check('wide: the games sit side by side, the project card spans the row', Math.abs(lmR.top - dcR.top) < 2 && lmR.left > dcR.right && pR.width > lmR.width * 1.8,
     );
     const nxR = d.getElementById('last-man-standing-what-comes-next').getBoundingClientRect();
     check('wide: the plans card takes the whole row, like the project card', Math.abs(nxR.width - pR.width) < 2, `${nxR.width} vs ${pR.width}`);
@@ -274,22 +302,22 @@ async function load(hash = '', width = 420) {
       await until(() => p.classList.contains('hit') && p.getBoundingClientRect().top > 30 && p.getBoundingClientRect().top < 90));
     W.location.hash = '#nothing-here';
     await sleep(100);
-    check('an unknown # does not break the page', d.querySelectorAll('.card').length === 10);
+    check('an unknown # does not break the page', d.querySelectorAll('.card').length === 11);
 
     // Phex 2026-12-21: "overlaps like those are a nogo". Nothing tappable lies on another, nothing is cut off or sticks out.
     for (const w of [320, 360, 420, 740, 1000, 1280]) {
       f = await load('', w); d = f.contentDocument; W = f.contentWindow;
       await until(() => !d.getElementById('news').hidden);
       await d.fonts.ready; await sleep(200);
-      const all = [...d.querySelectorAll('.tab, .btn, .games .row a, a.tile, .tile > .open')].filter(e => e.getClientRects().length).map(e => [e, e.getBoundingClientRect()]);
+      const all = [...d.querySelectorAll('.tab, .btn, .soon, .approw .who, .games .row a, a.tile, .tile > .open')].filter(e => e.getClientRects().length).map(e => [e, e.getBoundingClientRect()]);
       const bad = [];
       all.forEach(([a, x], i) => {
         if (x.left < 0 || x.right > w + 1) bad.push('off: ' + a.textContent.trim());
-        if (!a.matches('.tile, .open') && a.scrollWidth > a.clientWidth + 1) bad.push('cut: ' + a.textContent.trim());
+        if (!a.matches('.tile, .open, .who') && a.scrollWidth > a.clientWidth + 1) bad.push('cut: ' + a.textContent.trim());
         for (const [b, y] of all.slice(i + 1)) if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) bad.push(a.textContent.trim() + ' on ' + b.textContent.trim());
       });
       for (const c of d.querySelectorAll('.card')) { const pic = c.querySelector('.pic, .clip')?.getBoundingClientRect(), b = c.querySelector('.btns').getBoundingClientRect();
-        if (pic && b.top < pic.bottom - 1 && b.left < pic.right - 1) bad.push('buttons on the picture: ' + c.id); }
+        if (pic && b.top < pic.bottom - 1 && b.left < pic.right - 1 && b.right > pic.left + 1) bad.push('buttons on the picture: ' + c.id); }
       if (d.documentElement.scrollWidth > w + 1) bad.push('the page scrolls sideways');
       check(`${w} px wide: no overlaps, nothing cut or off the page${bad.length ? ' (' + bad.join('; ') + ')' : ''}`, !bad.length);
     }
@@ -299,7 +327,14 @@ async function load(hash = '', width = 420) {
     f = await load(); d = f.contentDocument;
     await sleep(300);
     check('Pointella not answering: no empty Resources or News, their tabs stay away, the cards are there', ['resources', 'news'].every(x => d.getElementById(x).hidden && d.querySelector(`.tab[href="#${x}"]`).hidden)
-      && d.querySelectorAll('.card').length === 8);
+      && d.querySelectorAll('.card').length === 9);
+    check('... and the tools and apps of the first block are still there, with their downloads', d.querySelectorAll('#toolList .tile').length === 9 && d.querySelectorAll('#start .apk').length === 8);
+
+    // GitHub not answering either: what is known to be out keeps its button
+    const site = window.__siteFake; window.__siteFake = async () => { throw new Error('403'); }; window.__siteFake.pointella = site.pointella;
+    f = await load(); d = f.contentDocument;
+    await sleep(300);
+    check('GitHub not answering: the nine downloads known here stay, the tools without one still say App coming', d.querySelectorAll('#start .apk').length === 9 && d.querySelectorAll('.soon').length === 8);
   } catch (e) {
     check('no error: ' + (e && e.stack || e), false);
   }
