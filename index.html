@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Phex · projects</title>
-<meta name="description" content="Projects by Phex">
+<title>Phex · Last Man Standing, its tools and more</title>
+<meta name="description" content="Last Man Standing, a fleet game for the browser and Android, the tools it is made with, and Phex's other projects.">
 <meta name="theme-color" content="#05070f">
 <style>
   /* Pointella's brand (its docs/brand.md): night ground, the face's blue as
@@ -23,7 +23,7 @@
   :root { --W: clamp(170px, 24vw, 400px); --gap: 24px; }
 
   header { position:relative; overflow:hidden; display:grid; place-items:center; text-align:center;
-    min-height: 190px; padding: 32px 20px; }
+    min-height: 150px; padding: 20px; }
   #dots { position:absolute; inset:0; width:100%; height:100%; opacity:.55; }
   .title { position:relative; z-index:1; }
   h1 { margin:0; font: 400 2.6rem/1.1 var(--font-display); letter-spacing: .04em; }
@@ -50,8 +50,8 @@
   @media (max-width: 620px) {
     .wing { display:none; }
     .stage { grid-template-columns: 0 minmax(0, 1fr) 0; column-gap: 16px; }
-    header { grid-template-columns: 1fr auto 1fr; min-height: 220px; padding: 16px 0; column-gap: 8px; }
-    .top-face { display:block; position:relative; z-index:0; height: 200px; width: 100%; min-width:0; }
+    header { grid-template-columns: 1fr auto 1fr; min-height: 136px; padding: 8px 0; column-gap: 8px; }
+    .top-face { display:block; position:relative; z-index:0; height: 120px; width: 100%; min-width:0; }
     .top-face img { position:absolute; top:0; height:100%; width:auto; }
     .top-face.l img { right:0; } .top-face.r img { left:0; transform: scaleX(-1); animation-delay:-12s; }
     .top-face img { animation: hue 24s linear infinite; }
@@ -99,6 +99,24 @@
     #newsList .tile:first-child .txt { flex:1; min-width:0; padding:14px 18px; } #newsList .tile:first-child b { font-size:1.35rem; } }
   .more { margin-top:12px; }
 
+  /* The first block: Last Man Standing, then every tool and every app, each with its way in and its download. */
+  h3 { margin:26px 0 2px; font: 400 1rem/1.2 var(--font-display); letter-spacing:1px; color:var(--accent-soft); }
+  h3 + p { margin:0 0 12px; color:var(--dim); font-size:.92rem; }
+  .tool .txt { flex:1; }
+  .tool .pair { display:flex; gap:6px; padding:0 9px 10px; }
+  .tool .pair > * { flex:1 1 0; min-width:0; justify-content:center; padding:0 4px; font-size:.9rem; }
+  .btn.open2 { background:var(--n6); border-color:transparent; }
+  .btn.open2:hover, .btn.open2:focus-visible { border-color:var(--accent); }
+  .soon { display:inline-flex; align-items:center; min-height:44px; color:var(--dim); font-size:.82rem !important; white-space:nowrap; }
+  @media (max-width: 759px) { #toolList .tile:first-child { grid-column:1 / -1; } #toolList .tile:first-child img { aspect-ratio:2/1; } }
+  .apps { display:grid; gap:8px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+  .approw { display:flex; align-items:center; gap:10px; min-width:0; padding:7px 8px 7px 7px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  .approw img { width:46px; height:46px; border-radius:50%; object-fit:cover; flex:none; }
+  .approw .who { flex:1; min-width:0; color:inherit; text-decoration:none; }
+  .approw b { display:block; font-weight:600; line-height:1.2; } .approw .who span { display:block; color:var(--dim); font-size:.8rem; line-height:1.25; }
+  .approw .btn { flex:none; padding:0 14px; }
+  .row2 { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+
   /* Two columns once there is room; a project's own card spans both. */
   .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items:stretch; }
   .grid > .card:not(.app), .grid > .card.wide { grid-column: 1 / -1; }
@@ -129,6 +147,13 @@
   .card h2:has(.appicon) { display:flex; align-items:center; gap:10px; }
   .card h2 .appicon { width:44px; height:44px; border-radius:50%; flex:none; }
   .card p { margin:0 0 10px; color:var(--dim); }
+  .card.hero .logo { display:block; width:min(100%, 420px); height:auto; margin:0 auto; }
+  .card.hero h2 { margin:2px 0 12px; }
+  .card.hero p { font-size:1.05rem; color:var(--text); }
+  @media (min-width: 760px) { .card.hero { display:grid; grid-template-columns: 1fr 54%; grid-template-rows: 1fr auto auto 1fr; column-gap:24px; padding:20px; }
+    .card.hero > * { grid-column:1; } .card.hero h2 { grid-row:2; align-self:end; } .card.hero > p { grid-row:3; } .card.hero .btns { grid-row:4; margin-top:0; align-self:start; }
+    .card.hero .pic { grid-column:2; grid-row:1 / 5; align-self:center; margin:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; } }
+  .card.hero .pic video { aspect-ratio:16/9; }
   .games { margin:0 0 12px; }
   .games b { display:block; font: 400 .72rem/1.2 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color:var(--accent-soft); margin-bottom:8px; }
   .games .row { display:flex; flex-wrap:wrap; gap:6px; }
@@ -169,13 +194,14 @@
   <div class="top-face l" aria-hidden="true"><img src="img/face-side.webp" alt=""></div>
   <div class="title">
     <h1>Phex</h1>
-    <p>Projects and experiments</p>
+    <p>Games, tools and experiments</p>
   </div>
   <div class="top-face r" aria-hidden="true"><img src="img/face-side.webp" alt=""></div>
 </header>
 <nav id="nav" aria-label="Sections"><div class="tabs">
-  <a class="tab on" href="#projects" data-ic="home"><span>Projects</span></a>
+  <a class="tab on" href="#start" data-ic="home"><span>Start</span></a>
   <a class="tab" href="#games" data-ic="games"><span>Games</span></a>
+  <a class="tab" href="#projects" data-ic="face"><span>Projects</span></a>
   <a class="tab" href="#resources" data-ic="models" hidden><span>Resources</span></a>
   <a class="tab" href="#news" data-ic="news" hidden><span>News</span></a>
   <a class="tab" href="#watch" data-ic="film"><span>Watch</span></a>
@@ -183,15 +209,28 @@
 <div class="stage">
   <div class="wing l" aria-hidden="true"><img class="side" src="img/face-side.webp" alt=""></div>
   <main>
-    <section id="projects">
-      <h2><i class="ti" data-ic="home"></i>Projects</h2>
-      <div class="grid" id="list"></div>
-      <p class="note" id="note"></p>
+    <section id="start">
+      <div id="hero"></div>
+      <h3>The tools</h3>
+      <p>What we make the game with. Open one in the browser, or take its Android app.</p>
+      <div class="tiles" id="toolList"></div>
+      <h3>More Android apps</h3>
+      <p>Android 8 or newer. Allow installing from your browser when the phone asks.</p>
+      <div class="apps" id="appList"></div>
+      <div class="row2">
+        <a class="btn" href="https://phexdsa-ui.github.io/pointella/">All pages</a>
+        <a class="btn code" href="https://github.com/phexdsa-ui/pointella">Code</a>
+      </div>
     </section>
     <section id="games">
-      <h2><i class="ti" data-ic="games"></i>Games</h2>
+      <h2><i class="ti" data-ic="games"></i>More games</h2>
       <p>Play in the browser, or take the Android app.</p>
       <div class="grid" id="gameList"></div>
+    </section>
+    <section id="projects">
+      <h2><i class="ti" data-ic="face"></i>Other projects</h2>
+      <div class="grid" id="list"></div>
+      <p class="note" id="note"></p>
     </section>
     <section id="resources" hidden>
       <h2><i class="ti" data-ic="models"></i>Resources</h2>
@@ -220,21 +259,21 @@
 <script>
 const USER = 'phexdsa-ui';
 const SELF = USER + '.github.io';
-// Shown if the GitHub API can't be reached (offline, rate limit).
-const FALLBACK = [{
-  name: 'pointella', description: '',
-  html_url: 'https://github.com/' + USER + '/pointella', has_pages: true, homepage: '',
-  language: 'JavaScript', pushed_at: null, fork: false
-}];
+let icons = null; // Pointella's icon list, once it is read
+// Repos the list of other projects leaves out: pointella is the first block and the games,
+// pointella-floater has its card (FACE), pointella-assets only holds big files.
+const KNOWN = ['pointella', 'pointella-floater', 'pointella-assets'];
+// The floating face: its own project since 2026-12-28.
+const FACE = { name: 'pointella-floater', html_url: 'https://github.com/' + USER + '/pointella-floater', has_pages: true };
 
 // Looping clips side by side at the top of a card, by repo name.
 // ratio = width / height. Paths are in this site, or full URLs.
 const PT = `https://${USER}.github.io/pointella/`;
 // How a repo is shown, when its GitHub name or description isn't enough.
-const NAMES = { pointella: 'Pointella' };
-const ABOUT = { pointella: 'A face made of dots that sings, reacts and floats over your other apps.' };
+const NAMES = { pointella: 'Pointella', 'pointella-floater': 'Pointella' };
+const ABOUT = { 'pointella-floater': 'A face made of dots that sings, reacts and floats over your other apps.' };
 const CLIPS = {
-  'pointella': [
+  'pointella-floater': [
     { label: 'demo', ratio: 396 / 720, poster: PT + 'media/demo/dot-face-demo.jpg',
       src: [PT + 'media/demo/dot-face-demo.mp4'] }, // Phex's demo: the singer and the floater
     { label: 'menu animation', ratio: 1, poster: 'img/pointella-menu.jpg',
@@ -245,21 +284,54 @@ const CLIPS = {
 };
 // Pictures shown under it, by repo name. Files are paths in that repo.
 const FACES = {
-  'pointella': ['expression', 'lipsync', 'sing', 'facetrack', 'presets', 'impact'].map(n => `thumbs/${n}.jpg`)
+  'pointella-floater': ['expression', 'lipsync', 'sing', 'facetrack', 'presets', 'impact'].map(n => `thumbs/${n}.jpg`)
 };
 // Mini games played in the browser, by repo name: links to its pages (games/).
 const GAMES = {
-  'pointella': {
+  'pointella-floater': {
     hub: 'games/index.html',
     list: [['🌠', 'Catch', 'catch'], ['🧠', 'Memory', 'memory'], ['🗿', 'Sculpt', 'sculpt'], ['🪞', 'Copy me', 'copy'],
-      ['🎶', 'Sing-off', 'sing'], ['🎱', 'Pool', 'pool'], ['🐄', 'Herd Guard', 'herd'], ['🎲', 'Dice', 'dice']]
+      ['🎶', 'Sing-off', 'sing'], ['🎱', 'Pool', 'pool'], ['🐄', 'Herd Guard', 'herd']]
   }
 };
-// Apps built from a repo that ship as their own APK, each with its own card
-// right after the repo's card. tag = its release; that release's APK is never
-// taken for the repo's own card. pic is a path in this site, open one in the repo.
+// An Android app is { repo (default pointella), tag, file }: the file in that release. soon: not out yet as far as this
+// page knows; its button comes by itself once GitHub shows the file in the release, so no button ever leads nowhere.
+const apkUrl = a => `https://github.com/${USER}/${a.repo || 'pointella'}/releases/download/${a.tag}/${a.file}`;
+
+// The first block (Phex 2026-12-28: "a clear start with LMS as first. All serious tools and APKs named, linked and download ready").
+const LMS = {
+  name: 'Last Man Standing', open: 'games/lms.html', pic: 'img/last-man-standing-3d.jpg',
+  clip: 'img/last-man-standing-3d.mp4', // a fight in the game's own 3D view (from the battle simulator's film), looping muted
+  about: 'A fleet battle on a huge dot map: your mothership sends out its fleets, teams of 2 to 100 fight it out with bots or people online, and the last mothership standing wins. Or go chill and explore the galaxy.',
+  app: { tag: 'lms', file: 'pointella-lms.apk' }
+};
+// open: its page in pointella; pic: a picture there. An `apks` entry on the same page in Pointella's home.js wins over app.
+const TOOLS = [
+  { name: 'Battle simulator', open: 'games/battle-sim.html', pic: 'thumbs/battle-sim.jpg', about: 'Set up two to four factions and watch up to 1,200 ships fight in 3D.', app: { tag: 'battle-sim', file: 'pointella-battle.apk' } },
+  { name: 'Ship designer', open: 'games/ship-designer.html', pic: 'thumbs/ship-designer.jpg', about: 'Snap parts together, paint the ship, fly it and let it fight.' },
+  { name: 'Character designer', open: 'games/designer.html', pic: 'thumbs/designer.jpg', about: 'Dress a character and see every move with the gear on.' },
+  { name: 'Galaxy designer', open: 'games/galaxy-designer.html', pic: 'thumbs/galaxy-designer.jpg', about: 'Move systems, grow new arms, write their stories.' },
+  { name: 'System designer', open: 'games/system-designer.html', pic: 'thumbs/system-designer.jpg', about: 'Planets, moons, mines and monsters of one star system.' },
+  { name: 'Interior designer', open: 'games/interior-designer.html', pic: 'thumbs/interior-designer.jpg', about: 'Furnish a station or a ship, room by room, in 3D.' },
+  { name: 'Scene editor', open: 'games/scene-editor.html', pic: 'thumbs/scene-editor.jpg', about: 'Write a talk between two people, pick moods and ships, play it.' },
+  { name: 'Face tool', open: 'games/face.html', pic: 'thumbs/face-tool.jpg', about: 'Set a character\'s eyes, lips and moods, and hear it talk.' },
+  { name: 'Lip tool', open: 'games/lips.html', pic: 'thumbs/lip-tool.jpg', about: 'Fix the shape of a mouth, sound by sound.' }
+];
+// Every other app. to: where its name leads, a card on this page. A new game's app in Pointella's home.js joins by itself.
+const MORE_APPS = [
+  { name: 'Pointella', to: '#pointella', pic: PT + 'thumbs/facetrack.jpg', about: 'The dot face, floating over your apps', app: { repo: 'pointella-floater', tag: 'app', file: 'pointella.apk' } },
+  { name: 'Pointella Dice', to: '#pointella-dice', pic: 'img/pointella-dice.jpg', about: 'A 3D dice table', app: { tag: 'dice', file: 'pointella-dice.apk' } },
+  { name: 'Pointella Tower', to: '#pointella-tower', pic: 'img/pointella-tower-icon.png', about: 'The dice tower', app: { tag: 'dice-tower', file: 'pointella-tower.apk' } },
+  { name: 'Brawl', to: '#brawl', pic: PT + 'thumbs/brawl.jpg', about: 'A 3D fighting game', app: { tag: 'brawl', file: 'pointella-brawl.apk' } },
+  { name: 'Gate Racer', to: '#gate-racer', pic: PT + 'thumbs/race.jpg', about: 'Six ships, three laps', app: { tag: 'gate-racer', file: 'pointella-racer.apk' } },
+  { name: 'Relic dealer', to: '#relic-dealer', pic: PT + 'thumbs/relic-dealer.jpg', about: 'Sell junk as ancient treasure', app: { tag: 'relic-dealer', file: 'pointella-relic.apk' } },
+  { name: 'Pointella Assets', pic: PT + 'thumbs/assets.jpg', about: 'Keeps the big files once for all our apps', app: { tag: 'assets', file: 'pointella-assets.apk' } }
+];
+
+// The cards under it, by repo: games with an app and a picture of their own, films and pictures.
+// pic is a path in this site, open one in the repo.
 // in: the section it shows in, 'games' or 'watch'.
-// Optional: no apk (a page only), meta (the small line, default "Part of <repo>"),
+// Optional: no app (a page only), meta (the small line, default "Part of <repo>"),
 // watch (a video to open with controls, as the filled button when there is no
 // open), wide (takes the whole row: a landscape clip).
 const APPS = {
@@ -268,6 +340,10 @@ const APPS = {
     in: 'watch', name: 'All ships, one battle', meta: 'Film · Last Man Standing', wide: true,
     pic: PT + 'media/demo/all-ships-one-battle.jpg', clip: PT + 'media/demo/all-ships-one-battle-loop.mp4', watch: PT + 'media/demo/all-ships-one-battle.mp4',
     about: 'A quiet morning, two space whales, then every fleet arrives at once. The ships and characters are the game\'s own 3D models; AI video set them moving, and the music is AI made too.'
+  }, {
+    in: 'watch', name: 'Last Man Standing in a minute', meta: 'Clip · Last Man Standing', wide: true,
+    pic: 'img/last-man-standing-poster.jpg', clip: 'img/last-man-standing.mp4', watch: 'img/last-man-standing.mp4', // Phex's clip of the game
+    about: 'The map, the setup, a hundred fights at once, a boss, and a base in a living star system.'
   }, {
     // A tall picture (9:16) on a wide card, shown whole; See it big opens the full-size file.
     in: 'watch', name: 'Last Man Standing: the new ships and heroes', meta: 'Picture · Last Man Standing', wide: true, tall: true,
@@ -278,21 +354,13 @@ const APPS = {
     pic: PT + 'media/demo/lms-plans.jpg', clip: PT + 'media/demo/lms-plans.mp4', watch: PT + 'media/demo/lms-plans.mp4',
     about: 'The heroes in dots, then mock-ups of the chill galaxy: 400 star systems, scouting planets, a space whale friend, the core with its ancient tech, and the vault titan with its guards and swarms.'
   }, {
-    in: 'games', name: 'Last Man Standing', tag: 'lms', pic: 'img/last-man-standing-poster.jpg', open: 'games/lms.html',
-    clip: 'img/last-man-standing.mp4', // Phex's clip of the game, looping muted in the card
-    about: 'A fleet battle on a huge dot map: your mothership sends five fleets, teams of 2 to 100 fight it out with bots or people online, and the last mothership standing wins.',
-    apk: `https://github.com/${USER}/pointella/releases/download/lms/pointella-lms.apk`
+    in: 'games', name: 'Pointella Dice', app: { tag: 'dice', file: 'pointella-dice.apk' }, pic: 'img/pointella-dice.jpg', open: 'games/dice.html?game=s1', // always Crosses & pips, like the app (no ?game resumes the last game played, e.g. the Tower)
+    about: 'A 3D dice table on its own: roll, set dice aside, make your own sets. Opens on Crosses & pips.'
   }, {
-    in: 'games', name: 'Pointella Dice', tag: 'dice', pic: 'img/pointella-dice.jpg', open: 'games/dice.html?game=s1', // always Crosses & pips, like the app (no ?game resumes the last game played, e.g. the Tower)
-    about: 'A 3D dice table on its own: roll, set dice aside, make your own sets. Opens on Crosses & pips.',
-    apk: `https://github.com/${USER}/pointella/releases/download/dice/pointella-dice.apk`
-  }, {
-    in: 'games', name: 'Pointella Tower', tag: 'dice-tower', pic: 'img/pointella-tower.jpg', icon: 'img/pointella-tower-icon.png', open: 'games/dice.html?game=tw1', // icon: the Tower app's launcher icon (pointella android/dice/src/tower)
-    about: 'The dice table on a tower: a Pointella head tower, two Pointella Dots D20s (1 is a crit, 20 a fumble, rerolls allowed) and a D6 set at the side.',
-    apk: `https://github.com/${USER}/pointella/releases/download/dice-tower/pointella-tower.apk`
+    in: 'games', name: 'Pointella Tower', app: { tag: 'dice-tower', file: 'pointella-tower.apk' }, pic: 'img/pointella-tower.jpg', icon: 'img/pointella-tower-icon.png', open: 'games/dice.html?game=tw1', // icon: the Tower app's launcher icon (pointella android/dice/src/tower)
+    about: 'The dice table on a tower: a Pointella head tower, two Pointella Dots D20s (1 is a crit, 20 a fumble, rerolls allowed) and a D6 set at the side.'
   }]
 };
-const appTags = repo => (APPS[repo] || []).map(a => a.tag).filter(Boolean);
 const picUrl = (repo, path) => `https://${USER}.github.io/${repo}/${path}`;
 const rawUrl = (repo, path) => `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/${path}`;
 
@@ -313,19 +381,17 @@ async function getJSON(url) {
   return r.json();
 }
 
-// The .apk of a repo's main release. Branch previews are pre-releases and
-// never count. Tags in APK_TAGS win, in that order; else the newest release.
-const APK_TAGS = ['app', 'overlay'];
+// A repo's releases, asked once. null: GitHub didn't answer. Branch previews are pre-releases and never count.
+const asked = {};
+const releases = repo => asked[repo] ??= getJSON(`https://api.github.com/repos/${USER}/${repo}/releases?per_page=100`)
+  .then(l => l.filter(r => !r.prerelease && !r.draft), () => null);
+async function isOut(app) {
+  const list = await releases(app.repo || 'pointella');
+  return list ? list.some(r => r.tag_name === app.tag && (r.assets || []).some(a => a.name === app.file)) : !app.soon;
+}
+// The .apk of a repo that isn't known here: its newest release with one.
 async function findApk(repo) {
-  try {
-    const rels = (await getJSON(`https://api.github.com/repos/${USER}/${repo}/releases?per_page=30`))
-      .filter(rel => !rel.prerelease && !rel.draft && !appTags(repo).includes(rel.tag_name))
-      .map(rel => ({ rel, apk: (rel.assets || []).find(a => /\.apk$/i.test(a.name)) }))
-      .filter(x => x.apk);
-    const rank = x => { const i = APK_TAGS.indexOf(x.rel.tag_name); return i < 0 ? APK_TAGS.length : i; };
-    rels.sort((a, b) => rank(a) - rank(b) || new Date(b.rel.created_at) - new Date(a.rel.created_at));
-    if (rels.length) return rels[0].apk.browser_download_url;
-  } catch {}
+  for (const r of await releases(repo) || []) for (const a of r.assets || []) if (/\.apk$/i.test(a.name)) return a.browser_download_url;
   return null;
 }
 
@@ -353,17 +419,24 @@ function linkBtn(id, name) {
 }
 
 // The Android app: a quiet pill with the phone icon (once the icons are there).
-const apkBtn = href => $('a', { class: 'btn apk', href, 'data-ic': 'phone', 'aria-label': 'Android app' }, [$('span', { text: 'Android app' })]);
+const apkBtn = (href, word = 'Android app', name = '') => $('a', { class: 'btn apk', href, 'data-ic': 'phone', 'aria-label': name ? `${name}: Android app` : 'Android app' }, [$('span', { text: word })]);
+// Where an app's button goes: the button at once for one that is out, else `wait` (or nothing) until GitHub shows it.
+function appSpot(app, word, name, wait = null) {
+  const spot = $('span', { style: 'display:contents' }), show = yes => { spot.replaceChildren(...[yes ? apkBtn(apkUrl(app), word, name) : wait].filter(Boolean)); dress(); };
+  show(!!app && !app.soon);
+  if (app) isOut(app).then(yes => { if (yes === !!app.soon) show(yes); });
+  return spot;
+}
 
 function card(r) {
   const site = r.homepage || (r.has_pages ? `https://${USER}.github.io/${r.name}/` : null);
   const btns = $('div', { class: 'btns' }, [
     site && $('a', { class: 'btn main', href: site, text: 'Open in browser' }),
     $('a', { class: 'btn code', href: r.html_url, text: 'Code' }),
-    linkBtn(slug(r.name), NAMES[r.name] || r.name)
+    linkBtn(slug(NAMES[r.name] || r.name), NAMES[r.name] || r.name)
   ]);
   findApk(r.name).then(url => {
-    if (url) btns.insertBefore(apkBtn(url), btns.querySelector('.code'));
+    if (url) { btns.insertBefore(apkBtn(url), btns.querySelector('.code')); dress(); }
   });
   let faces = null;
   if (FACES[r.name]) {
@@ -374,7 +447,7 @@ function card(r) {
       img.onerror = () => { img.onerror = () => img.remove(); img.src = rawUrl(r.name, path); };
       row.append(img);
     }
-    faces = $('a', { class: 'faces', href: site || r.html_url, 'aria-label': 'Open ' + r.name }, [row]);
+    faces = $('a', { class: 'faces', href: site || r.html_url, 'aria-label': 'Open ' + (NAMES[r.name] || r.name) }, [row]);
   }
   let clip = null;
   if (CLIPS[r.name]) {
@@ -386,7 +459,7 @@ function card(r) {
     clip = $('a', { class: 'clip', href: site || r.html_url }, [inner]);
     for (const c of list) {
       const v = $('video', { poster: c.poster, muted: '', loop: '', autoplay: '', playsinline: '',
-        preload: 'metadata', 'aria-label': `${r.name} ${c.label}` });
+        preload: 'metadata', 'aria-label': `${NAMES[r.name] || r.name} ${c.label}` });
       for (const src of c.src) v.append($('source', { src, type: 'video/' + src.split('.').pop() }));
       v.muted = true; // the attribute alone doesn't let every phone autoplay
       v.style.setProperty('--r', c.ratio);
@@ -403,7 +476,7 @@ function card(r) {
     ]);
     games = $('div', { class: 'games' }, [$('b', { text: 'Mini games, in your browser' }), row]);
   }
-  const id = slug(r.name);
+  const id = slug(NAMES[r.name] || r.name);
   return $('article', { class: 'card' + (clip || faces ? '' : ' plain'), id }, [
     clip,
     faces,
@@ -426,9 +499,9 @@ function clipOf(a) {
 function appCard(r, a) {
   const site = `https://${USER}.github.io/${r.name}/`;
   const open = a.open ? site + a.open : null;
-  const go = open || a.watch || a.see || a.apk;
+  const go = open || a.watch || a.see;
   const id = slug(a.name);
-  return $('article', { class: 'card app' + (a.wide ? ' wide' : '') + (a.tall ? ' tall' : ''), id, 'data-app': a.tag || id }, [
+  return $('article', { class: 'card app' + (a.wide ? ' wide' : '') + (a.tall ? ' tall' : ''), id }, [
     $('a', { class: 'pic', href: go }, [a.clip ? clipOf(a) : $('img', { src: a.pic, alt: a.name, loading: 'lazy', decoding: 'async' })]),
     $('div', { class: 'meta', text: a.meta || 'Part of ' + (NAMES[r.name] || r.name) }),
     $('h2', {}, [a.icon && $('img', { class: 'appicon', src: a.icon, alt: '', width: 44, height: 44, decoding: 'async' }), $('a', { href: go, text: a.name })]),
@@ -437,27 +510,50 @@ function appCard(r, a) {
       open && $('a', { class: 'btn main', href: open, text: 'Play in browser' }),
       !open && a.watch && $('a', { class: 'btn main', href: a.watch, text: 'Watch' }),
       !open && !a.watch && a.see && $('a', { class: 'btn main', href: a.see, text: 'See it big' }),
-      a.apk && apkBtn(a.apk),
+      a.app && appSpot(a.app),
       linkBtn(id, a.name)
     ])
   ]);
 }
 
+// Last Man Standing, on top: its logo, what it is, Play and the app, and the clip beside them.
+function heroCard(a) {
+  const open = PT + a.open, id = slug(a.name);
+  return $('article', { class: 'card hero', id }, [
+    $('a', { class: 'pic', href: open }, [clipOf(a)]),
+    $('h2', {}, [$('a', { href: open }, [$('img', { class: 'logo', src: 'img/last-man-standing-logo.webp', alt: a.name, width: 1000, height: 338 })])]),
+    $('p', { text: a.about }),
+    $('div', { class: 'btns' }, [$('a', { class: 'btn main', href: open, text: 'Play in browser' }), appSpot(a.app), linkBtn(id, a.name)])
+  ]);
+}
+// A tool: picture and words open it, under them Open and its app (or that it is coming).
+function toolTile(t) {
+  return $('div', { class: 'tile tool', id: slug(t.name) }, [
+    $('a', { class: 'open', href: PT + t.open }, [$('img', { src: PT + t.pic, alt: '', loading: 'lazy', decoding: 'async' }),
+      $('span', { class: 'txt' }, [$('b', { text: t.name }), $('span', { class: 'about', text: t.about })])]),
+    $('div', { class: 'pair' }, [$('a', { class: 'btn open2', href: PT + t.open, text: 'Open', 'aria-label': 'Open ' + t.name }),
+      appSpot(t.app, 'App', t.name, $('span', { class: 'soon', text: 'App coming' }))])
+  ]);
+}
+function appRow(a) {
+  const words = [$('b', { text: a.name }), $('span', { text: a.about })];
+  return $('div', { class: 'approw', 'data-file': a.app.file }, [$('img', { src: a.pic, alt: '', loading: 'lazy', decoding: 'async' }),
+    a.to ? $('a', { class: 'who', href: a.to }, words) : $('div', { class: 'who' }, words), appSpot(a.app, 'Get it', a.name)]);
+}
+
 (async () => {
-  const list = document.getElementById('list');
-  let repos;
-  try {
-    repos = await getJSON(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`);
-  } catch (e) {
-    repos = FALLBACK;
-    document.getElementById('note').textContent = 'GitHub is not answering right now, so this list may be incomplete.';
-  }
-  repos = repos.filter(r => !r.fork && !r.archived && r.name.toLowerCase() !== SELF);
-  for (const r of repos) {
-    list.append(card(r));
-    for (const a of APPS[r.name] || []) document.getElementById(a.in === 'watch' ? 'watchList' : 'gameList').append(appCard(r, a));
-  }
-  await fromPointella();
+  const at = id => document.getElementById(id), list = at('list');
+  at('hero').append(heroCard(LMS));
+  at('toolList').append(...TOOLS.map(toolTile));
+  at('appList').append(...MORE_APPS.map(appRow));
+  for (const a of APPS.pointella) at(a.in === 'watch' ? 'watchList' : 'gameList').append(appCard({ name: 'pointella' }, a));
+  list.append(card(FACE));
+  await Promise.all([fromPointella(), (async () => {
+    try {
+      const repos = await getJSON(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`);
+      list.append(...repos.filter(r => !r.fork && !r.archived && r.name.toLowerCase() !== SELF && !KNOWN.includes(r.name)).map(card));
+    } catch { at('note').textContent = 'GitHub is not answering right now, so this list may be incomplete.'; }
+  })()]);
   // The cards come after the page loaded, so the browser's own jump to
   // #id found nothing: jump now, and whenever the # changes.
   showHash();
@@ -474,7 +570,6 @@ async function fromPointella() {
   await Promise.all([late(get('home.js')).then(fill), late(get('games/lms/icons.js')).then(m => { icons = m; dress(); })].map(p => p.catch(() => {})));
   dress();
 }
-let icons = null;
 function dress() {
   if (!icons) return;
   for (const el of document.querySelectorAll('[data-ic]')) {
@@ -500,12 +595,24 @@ function fill({ FEATURED = [], NEWS = [], NEWS_SHOWN = 7 }) {
     document.getElementById(id).hidden = false;
     document.querySelector(`.tab[href="#${id}"]`).hidden = false;
   };
-  // Games without a card of their own in APPS (the mini-games), in Pointella's order.
-  const own = new Set(APPS.pointella.map(a => a.open));
-  document.getElementById('gameList').append(...FEATURED.filter(f => f.section === 'games' && f.file && !own.has(f.file))
-    .map(f => appCard({ name: 'pointella' }, { name: f.title, pic: PT + f.card, open: f.file, about: f.about })));
-  const res = FEATURED.filter(f => f.section === 'resources');
   const base = f => (f || '').split('?')[0];
+  const appOf = f => { const a = f?.apks?.[0]; return a && { tag: a.release, file: a.asset, soon: true }; }; // soon: shown once GitHub has it
+  // A tool's app, once Pointella lists one.
+  for (const t of TOOLS) {
+    const app = !t.app && appOf(FEATURED.find(f => base(f.file) === t.open));
+    if (app) { t.app = app; document.getElementById(slug(t.name)).replaceWith(toolTile(t)); }
+  }
+  // Games without a card of their own in APPS (the mini-games), in Pointella's order.
+  const tools = new Set(TOOLS.map(t => t.open)), own = new Set([LMS.open, ...tools, ...APPS.pointella.map(a => a.open)]);
+  const games = FEATURED.filter(f => f.section === 'games' && f.file && !own.has(f.file));
+  const known = new Map(MORE_APPS.map(a => [a.app.file, a.app]));
+  document.getElementById('gameList').append(...games.map(f => appCard({ name: 'pointella' },
+    { name: f.title, pic: PT + f.card, open: f.file, about: f.about, app: known.get(f.apks?.[0]?.asset) || appOf(f) })));
+  for (const f of games) {
+    const app = appOf(f);
+    if (app && !known.has(app.file)) isOut(app).then(yes => yes && document.getElementById('appList').append(appRow({ name: f.title, to: '#' + slug(f.title), pic: PT + f.card, about: f.tag || 'Game', app: { ...app, soon: false } })));
+  }
+  const res = FEATURED.filter(f => f.section === 'resources' && !tools.has(base(f.file)));
   put('resources', res.map(f => tile({ page: f.file, pic: f.card, title: f.title, about: f.about, tour: f.tour })));
   put('news', NEWS.slice(0, NEWS_SHOWN).map(n => tile({ page: n.page, date: n.date, title: n.title || n.text, about: n.title && n.text,
     pic: n.pic || FEATURED.find(f => f.file && base(f.file) === base(n.page))?.card })));
