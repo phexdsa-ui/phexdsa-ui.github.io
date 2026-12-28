@@ -341,7 +341,7 @@ async function load(hash = '', width = 420) {
     const site = window.__siteFake; window.__siteFake = async () => { throw new Error('403'); }; window.__siteFake.pointella = site.pointella;
     f = await load(); d = f.contentDocument;
     await sleep(300);
-    check('GitHub not answering: the nine downloads known here stay, the tools without one still say App coming', d.querySelectorAll('#start .apk').length === 9 && d.querySelectorAll('.soon').length === 8);
+    check('GitHub not answering: all seventeen downloads known here stay', d.querySelectorAll('#start .apk').length === 17 && d.querySelectorAll('.soon').length === 0);
   } catch (e) {
     check('no error: ' + (e && e.stack || e), false);
   }
