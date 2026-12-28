@@ -47,6 +47,7 @@ window.__siteFake = async url => {
     rel('ship-designer', 'pointella-ship-designer.apk', '2026-12-29T10:00:00Z'), // a tool's new app
     rel('galaxy-designer', 'pointella-galaxy-designer.apk', '2026-12-29T10:00:00Z', { prerelease: true }), // only a preview so far
     rel('battle-sim', 'pointella-battle.apk', '2026-12-16T10:00:00Z'), rel('gate-racer', 'pointella-racer.apk', '2026-12-16T10:00:00Z'),
+    rel('star-hop', 'pointella-star-hop.apk', '2026-12-29T10:00:00Z'), // a new game
     rel('assets', 'pointella-assets.apk', '2026-12-16T10:00:00Z'), rel('brawl', 'pointella-brawl.apk', '2026-12-16T10:00:00Z'), // (relic-dealer: gone, say)
     rel('lms', 'pointella-lms.apk', '2026-12-15T10:00:00Z'),
     rel('dice-tower', 'pointella-tower.apk', '2026-12-14T10:00:00Z'),
@@ -64,6 +65,7 @@ window.__siteFake.pointella = async path => path === 'home.js' ? {
     { section: 'games', file: 'games/dice.html?game=s1', title: 'Pointella Dice', about: 'x', card: 'thumbs/dice.jpg' },
     { section: 'games', file: 'games/index.html', title: 'Mini games', about: 'Catch, Memory and more.', card: 'thumbs/games.jpg' },
     { section: 'games', file: 'games/race.html', title: 'Gate Racer', about: 'Six ships, three laps.', card: 'thumbs/race.jpg', apks: [{ release: 'gate-racer', asset: 'pointella-racer.apk' }] },
+    { section: 'games', file: 'games/star-hop.html', title: 'Star Hop', about: 'Hop from star to star.', card: 'thumbs/star-hop.jpg', apks: [{ release: 'star-hop', asset: 'pointella-star-hop.apk' }] },
     { section: 'games', file: 'games/battle-sim.html', title: 'Battle simulator', about: 'x', card: 'thumbs/battle-sim.jpg', apks: [{ release: 'battle-sim', asset: 'pointella-battle.apk' }] },
     { section: 'resources', file: 'games/ship-designer.html', title: 'Ship designer', about: 'x', card: 'x.jpg', apks: [{ release: 'ship-designer', asset: 'pointella-ship-designer.apk' }] },
     { section: 'resources', file: 'games/galaxy-designer.html', title: 'Galaxy designer', about: 'x', card: 'x.jpg', apks: [{ release: 'galaxy-designer', asset: 'pointella-galaxy-designer.apk' }] },
@@ -97,6 +99,17 @@ async function load(hash = '', width = 420) {
     const ids = sel => [...d.querySelectorAll(sel + ' .card')].map(c => c.id).join();
     // The first block (Phex 2026-12-28: "a clear start with LMS as first. All serious tools and APKs named, linked and download ready")
     check('the page starts with Last Man Standing: the first card, in the first section', d.querySelector('main section').id === 'start' && cards[0].id === 'last-man-standing' && ids('#start') === 'last-man-standing');
+    // Phex 2026-12-28: "Pointella Assets should be beneath LMS", "Brawl, Relic Dealer, Gate Racer are LMS internal Mini Games so they need to be above tools in cards"
+    const under = [...cards[0].querySelectorAll('.approw')];
+    check('Pointella Assets stands right under the game\'s own app, with its icon and download, and nowhere else', under.map(x => x.dataset.file).join() === 'pointella-lms.apk,pointella-assets.apk'
+      && under[1].getBoundingClientRect().top >= under[0].getBoundingClientRect().bottom && under[1].querySelector('.apk')?.href === U + 'assets/pointella-assets.apk' && under[1].querySelector('.appicon').src.endsWith('/pointella-assets.webp')
+      && d.querySelectorAll('[data-file="pointella-assets.apk"]').length === 1);
+    const minis = [...d.querySelectorAll('#miniList .tile')];
+    check('then the game\'s mini games as cards, above the tools', minis.map(t => t.querySelector('b').textContent).join() === 'Brawl,Relic Dealer,Gate Racer'
+      && minis[2].getBoundingClientRect().bottom < d.getElementById('toolList').getBoundingClientRect().top);
+    check('... Play and the picture open the game, App is its download', minis.map(t => t.querySelector('.open2').textContent + ' ' + t.querySelector('.open2').href.split('/').pop()).join() === 'Play brawl.html,Play relic.html,Play race.html'
+      && minis.every(t => t.querySelector('a.open').href === t.querySelector('.open2').href) && minis[0].querySelector('.apk')?.href === U + 'brawl/pointella-brawl.apk' && minis[2].querySelector('.apk')?.href === U + 'gate-racer/pointella-racer.apk');
+    check('... a file GitHub does not have loses its button', await until(() => !minis[1].querySelector('.apk')));
     const tools = [...d.querySelectorAll('#toolList .tile')], tool = id => d.getElementById(id);
     check('then the nine tools by name', tools.map(t => t.querySelector('b').textContent).join() === 'Battle simulator,Ship designer,Character designer,Galaxy designer,System designer,Interior designer,Scene editor,Face tool,Lip tool');
     check('... each opens its page in Pointella, from its picture and its Open', tools.every(t => /^https:\/\/phexdsa-ui\.github\.io\/pointella\/games\/[a-z-]+\.html$/.test(t.querySelector('a.open').href) && t.querySelector('.open2').href === t.querySelector('a.open').href));
@@ -109,21 +122,21 @@ async function load(hash = '', width = 420) {
     check('every tool shows its app\'s icon beside its name, also while the app is coming', tools.map(t => t.querySelector('.nm img.appicon')?.src.split('/').pop()).join()
       === 'pointella-battle.webp,' + ['ship-designer', 'character-designer', 'galaxy-designer', 'system-designer', 'interior-designer', 'scene-editor', 'face-tool', 'lip-tool'].map(x => `pointella-${x}.webp`).join() && tools.every(t => iconIs(t, t.querySelector('.appicon').src.split('/').pop().replace('.webp', ''))));
     check('Last Man Standing shows its app: icon, words and the download', iconIs(cards[0].querySelector('.approw'), 'pointella-lms') && cards[0].querySelector('.approw .apk')?.href === U + 'lms/pointella-lms.apk');
+    await until(() => d.querySelector('#appList [data-file="pointella-star-hop.apk"]'));
     const rows = [...d.querySelectorAll('#appList .approw')], rowOf = file => rows.find(x => x.dataset.file === file);
-    check('then every other app by name', rows.map(x => x.querySelector('b').textContent).join() === 'Pointella,Pointella Dice,Pointella Tower,Brawl,Gate Racer,Relic dealer,Pointella Assets');
-    check('... each with its own icon', rows.every(x => iconIs(x, x.dataset.file.replace('.apk', ''))));
-    check('... all the icons load', await until(() => [...d.querySelectorAll('#start .appicon')].every(i => i.complete && i.naturalWidth > 0 && i.src.includes('/img/apps/'))) && d.querySelectorAll('#start .appicon').length === 17);
-    check('... each with its download; the floating face comes from its own project', rowOf('pointella.apk').querySelector('.apk')?.href === FL && rowOf('pointella-dice.apk').querySelector('.apk')?.href === U + 'dice/pointella-dice.apk' && rowOf('pointella-assets.apk').querySelector('.apk')?.href === U + 'assets/pointella-assets.apk');
-    check('... a file GitHub does not have loses its button', await until(() => !rowOf('pointella-relic.apk').querySelector('.apk')));
-    W.scrollTo(0, 0); tap(rowOf('pointella-racer.apk').querySelector('.who'));
-    check('... tap a name: its card further down comes up', await until(() => { const y = d.getElementById('gate-racer').getBoundingClientRect().top; return y > 30 && y < 90; }));
+    check('then the other apps by name; a new game\'s app in Pointella\'s list joins by itself', rows.map(x => x.querySelector('b').textContent).join() === 'Pointella,Pointella Dice,Pointella Tower,Star Hop');
+    check('... each with its own icon', rows.slice(0, 3).every(x => iconIs(x, x.dataset.file.replace('.apk', ''))));
+    check('... all the icons load', await until(() => [...d.querySelectorAll('#start .appicon')].filter(i => !/star-hop/.test(i.src)).every(i => i.complete && i.naturalWidth > 0 && i.src.includes('/img/apps/'))) && d.querySelectorAll('#start .appicon').length >= 17);
+    check('... each with its download; the floating face comes from its own project', rowOf('pointella.apk').querySelector('.apk')?.href === FL && rowOf('pointella-dice.apk').querySelector('.apk')?.href === U + 'dice/pointella-dice.apk');
+    W.scrollTo(0, 0); tap(rowOf('pointella-dice.apk').querySelector('.who'));
+    check('... tap a name: its card further down comes up', await until(() => { const y = d.getElementById('pointella-dice').getBoundingClientRect().top; return y > 30 && y < 90; }));
     check('Projects: Pointella, then the other repo (this site, the game and the file store left out)', await until(() => ids('#projects') === 'pointella,other-thing'));
-    check('Games: the dice and the tower, then the others from Pointella\'s list, no tool and no second Last Man Standing', ids('#games') === 'pointella-dice,pointella-tower,mini-games,gate-racer');
-    const race = d.getElementById('gate-racer');
-    check('... Gate Racer: its button and its picture open the game, its picture and words come from Pointella, and so does its app', !!race
-      && race.querySelector('a.btn.main').textContent === 'Play in browser' && race.querySelector('a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/games/race.html'
-      && race.querySelector('a.pic').href === race.querySelector('a.btn.main').href && race.querySelector('.pic img').src === 'https://phexdsa-ui.github.io/pointella/thumbs/race.jpg'
-      && race.querySelector('p').textContent === 'Six ships, three laps.' && race.querySelector('.apk')?.href === U + 'gate-racer/pointella-racer.apk');
+    check('Games: the dice and the tower, then the others from Pointella\'s list, no tool and nothing of Last Man Standing twice', ids('#games') === 'pointella-dice,pointella-tower,mini-games,star-hop');
+    const hop = d.getElementById('star-hop');
+    check('... Star Hop: its button and its picture open the game, its picture and words come from Pointella, and so does its app', !!hop
+      && hop.querySelector('a.btn.main').textContent === 'Play in browser' && hop.querySelector('a.btn.main').href === 'https://phexdsa-ui.github.io/pointella/games/star-hop.html'
+      && hop.querySelector('a.pic').href === hop.querySelector('a.btn.main').href && hop.querySelector('.pic img').src === 'https://phexdsa-ui.github.io/pointella/thumbs/star-hop.jpg'
+      && hop.querySelector('p').textContent === 'Hop from star to star.' && hop.querySelector('.apk')?.href === U + 'star-hop/pointella-star-hop.apk');
     check('Watch: the battle film, the game in a minute, the new ships and heroes, what comes next', ids('#watch') === 'all-ships-one-battle,last-man-standing-in-a-minute,last-man-standing-the-new-ships-and-heroes,last-man-standing-what-comes-next');
 
     // Resources and news, read live from Pointella
@@ -200,7 +213,7 @@ async function load(hash = '', width = 420) {
       /tower/i.test(tw.textContent) && /D20/.test(tw.textContent) && /crit/i.test(tw.textContent) && /fumble/i.test(tw.textContent) && /D6/.test(tw.textContent));
     const twIcon = tw.querySelector('h2 img.appicon');
     check('... shows the Tower app\'s own icon next to its name, round', twIcon && /img\/apps\/pointella-tower\.webp$/.test(twIcon.src) && getComputedStyle(twIcon).borderRadius === '50%');
-    check('... the other games with an app show theirs too, one with none shows none', d.querySelector('#pointella-dice h2 .appicon')?.src.endsWith('/img/apps/pointella-dice.webp') && d.querySelector('#gate-racer h2 .appicon')?.src.endsWith('/img/apps/pointella-racer.webp') && !d.querySelector('#mini-games .appicon'));
+    check('... the other games with an app show theirs too, one with none shows none', d.querySelector('#pointella-dice h2 .appicon')?.src.endsWith('/img/apps/pointella-dice.webp') && d.querySelector('#pointella-tower h2 .appicon')?.src.endsWith('/img/apps/pointella-tower.webp') && !d.querySelector('#mini-games .appicon'));
     const iconLoads = twIcon ? new Promise((ok) => { const im = new Image(); im.onload = () => ok(im.naturalWidth > 0); im.onerror = () => ok(false); im.src = twIcon.src; }) : Promise.resolve(false);
     const twApk = tw.querySelector('a.btn.apk');
     check('... APK button gets pointella-tower.apk from release dice-tower', twApk && twApk.href === U + 'dice-tower/pointella-tower.apk');
