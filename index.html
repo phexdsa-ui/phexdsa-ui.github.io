@@ -311,7 +311,7 @@ const LMS = {
   app: { tag: 'lms', file: 'pointella-lms.apk' }
 };
 // open: its page in pointella; pic: a picture there.
-const toolApp = tag => ({ tag, file: `pointella-${tag}.apk`, soon: true });
+const toolApp = tag => ({ tag, file: `pointella-${tag}.apk` });
 const TOOLS = [
   { name: 'Battle simulator', open: 'games/battle-sim.html', pic: 'thumbs/battle-sim.jpg', about: 'Set up two to four factions and watch up to 1,200 ships fight in 3D.', app: { tag: 'battle-sim', file: 'pointella-battle.apk' } },
   { name: 'Ship designer', open: 'games/ship-designer.html', pic: 'thumbs/ship-designer.jpg', about: 'Snap parts together, paint the ship, fly it and let it fight.', app: toolApp('ship-designer') },
