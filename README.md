@@ -15,6 +15,8 @@ Nothing may lie over anything else (Phex: "overlaps like those are a nogo"): the
 
 Every card has its own address (`#last-man-standing`, `#battle-simulator`, `#ship-designer` and the other tools, `#pointella`, `#pointella-dice`, `#pointella-tower`, `#relic-dealer`, `#gate-racer`, `#brawl`, `#characters-in-dots`); its Link button, in the row under the text, copies it. Looks follow Pointella's brand (its `docs/brand.md`): night ground, the face's blue as the only glow, Fredoka and Bungee (OFL, in `fonts/`), one filled pill per card (a tool's Open is a quiet one, so the game's Play stands out). Tests: open `tests/test-site.html` (it answers the GitHub API itself).
 
+Only "Phex" may appear as a name here. In every new clone run `node tools/names.mjs setup` once: it checks each commit, and GitHub checks every pull request ([how](https://github.com/phexdsa-ui/pointella/blob/main/docs/names.md)).
+
 Concept and design by Phex, built with AI assistance.
 
 Code: MIT (see [LICENSE](LICENSE)). The "Pointella" name (formerly "Dot Face") and all art in `img/` and the pictures the page shows: all rights reserved by Phex (see [NOTICE.md](NOTICE.md)).
