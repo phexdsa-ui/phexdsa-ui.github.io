@@ -138,7 +138,7 @@ async function load(hash = '', width = 420) {
       && minis.every(t => t.querySelector('a.open').href === t.querySelector('.open2').href) && minis[0].querySelector('.apk')?.href === U + 'brawl/pointella-brawl.apk' && minis[2].querySelector('.apk')?.href === U + 'gate-racer/pointella-racer.apk');
     check('... a file GitHub does not have loses its button', await until(() => !minis[1].querySelector('.apk')));
     const tools = [...d.querySelectorAll('#toolList .tile')], tool = id => d.getElementById(id);
-    check('then the nine tools by name', tools.map(t => t.querySelector('b').textContent).join() === 'Battle simulator,Ship designer,Character designer,Galaxy designer,System designer,Interior designer,Scene editor,Face tool,Lip tool');
+    check('then the ten tools by name', tools.map(t => t.querySelector('b').textContent).join() === 'Battle simulator,Ship designer,Character designer,Galaxy designer,System designer,Interior designer,Scene editor,Face tool,Lip tool,Films');
     check('... each opens its page in Pointella, from its picture and its Open', tools.every(t => /^https:\/\/phexdsa-ui\.github\.io\/pointella\/games\/[a-z-]+\.html$/.test(t.querySelector('a.open').href) && t.querySelector('.open2').href === t.querySelector('a.open').href));
     check('... Battle simulator has its app', tool('battle-simulator').querySelector('.apk')?.href === U + 'battle-sim/pointella-battle.apk');
     check('... a tool whose app GitHub has out gets its button by itself', await until(() => tool('ship-designer').querySelector('.apk')?.href === U + 'ship-designer/pointella-ship-designer.apk' && !tool('ship-designer').querySelector('.soon')));
@@ -147,12 +147,12 @@ async function load(hash = '', width = 420) {
     // Phex 2026-12-28: "show the APKs on the github page also with their icons? LMS itself and then a tools section"
     const iconIs = (el, name) => { const i = el?.querySelector('img.appicon'); return !!i && i.src.endsWith(`/img/apps/${name}.webp`) && W.getComputedStyle(i).borderRadius === '50%'; };
     check('every tool shows its app\'s icon beside its name, also while the app is coming', tools.map(t => t.querySelector('.nm img.appicon')?.src.split('/').pop()).join()
-      === 'pointella-battle.webp,' + ['ship-designer', 'character-designer', 'galaxy-designer', 'system-designer', 'interior-designer', 'scene-editor', 'face-tool', 'lip-tool'].map(x => `pointella-${x}.webp`).join() && tools.every(t => iconIs(t, t.querySelector('.appicon').src.split('/').pop().replace('.webp', ''))));
+      === 'pointella-battle.webp,' + ['ship-designer', 'character-designer', 'galaxy-designer', 'system-designer', 'interior-designer', 'scene-editor', 'face-tool', 'lip-tool', 'films'].map(x => `pointella-${x}.webp`).join() && tools.every(t => iconIs(t, t.querySelector('.appicon').src.split('/').pop().replace('.webp', ''))));
     check('Last Man Standing shows its app: icon, words and the download', iconIs(cards[0].querySelector('.approw'), 'pointella-lms') && cards[0].querySelector('.approw .apk')?.href === U + 'lms/pointella-lms.apk');
     const rowOf = file => d.querySelector(`#gameList [data-file="${file}"]`);
     check('the other games and projects are one section (Phex: "More Games and Other Games are a bit redundant"): the floating face, the dice, what Pointella\'s list adds, other repos', await until(() => ids('#games') === 'pointella,pointella-dice,pointella-tower,star-hop,other-thing') && !d.getElementById('projects'));
     check('... each app with its own icon', ['pointella', 'pointella-dice', 'pointella-tower'].every(x => iconIs(rowOf(x + '.apk'), x)));
-    check('... all the icons load', await until(() => [...d.querySelectorAll('#start .appicon')].every(i => i.complete && i.naturalWidth > 0 && i.src.includes('/img/apps/'))) && d.querySelectorAll('#start .appicon').length === 26);
+    check('... all the icons load', await until(() => [...d.querySelectorAll('#start .appicon')].every(i => i.complete && i.naturalWidth > 0 && i.src.includes('/img/apps/'))) && d.querySelectorAll('#start .appicon').length === 28);
     check('... each with its download; the floating face comes from its own project', rowOf('pointella.apk').querySelector('.apk')?.href === FL && rowOf('pointella-dice.apk').querySelector('.apk')?.href === U + 'dice/pointella-dice.apk');
     const hop = d.getElementById('star-hop');
     check('Star Hop, new in Pointella\'s list: its button and its picture open the game, its picture and words come from Pointella, and so does its app', !!hop
@@ -376,13 +376,13 @@ async function load(hash = '', width = 420) {
     await sleep(300);
     check('Pointella not answering: no empty Resources or News, their tabs stay away, the cards are there', ['resources', 'news'].every(x => d.getElementById(x).hidden && d.querySelector(`.tab[href="#${x}"]`).hidden)
       && d.querySelectorAll('.card').length === 9);
-    check('... and the tools and mini games of the first block are still there, with their downloads', d.querySelectorAll('#toolList .tile').length === 9 && ['battle-sim/pointella-battle', 'brawl/pointella-brawl', 'lms/pointella-lms', 'assets/pointella-assets'].every(x => d.querySelector(`#start .approw .apk[href="${U + x}.apk"]`)));
+    check('... and the tools and mini games of the first block are still there, with their downloads', d.querySelectorAll('#toolList .tile').length === 10 && ['battle-sim/pointella-battle', 'brawl/pointella-brawl', 'lms/pointella-lms', 'assets/pointella-assets'].every(x => d.querySelector(`#start .approw .apk[href="${U + x}.apk"]`)));
 
     // GitHub not answering either: what is known to be out keeps its button
     const site = window.__siteFake; window.__siteFake = async () => { throw new Error('403'); }; window.__siteFake.pointella = site.pointella;
     f = await load(); d = f.contentDocument;
     await sleep(300);
-    check('GitHub not answering: all seventeen downloads known here stay', d.querySelectorAll('.approw .apk').length === 17 && d.querySelectorAll('.soon').length === 0);
+    check('GitHub not answering: all eighteen downloads known here stay', d.querySelectorAll('.approw .apk').length === 18 && d.querySelectorAll('.soon').length === 0);
   } catch (e) {
     check('no error: ' + (e && e.stack || e), false);
   }
